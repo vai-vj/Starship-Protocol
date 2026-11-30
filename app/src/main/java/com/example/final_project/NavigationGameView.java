@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.Random;
 
 public class NavigationGameView extends SurfaceView implements SurfaceHolder.Callback, Runnable, SensorEventListener {
+    private final GameState gameState = GameState.getInstance();
+
     private Thread gameThread;
     private boolean running;
 
@@ -35,9 +37,6 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
     private Bitmap backgroundBitmap;
 
     private float shipRotation = 0;
-
-    private int shield = 100;
-    private int fuel = 50;
 
     private float shipX;
     private float shipY;
@@ -173,6 +172,11 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     private void update() {
+        if (!gameState.gameRunning || gameState.gameOver) {
+            running = false;
+            return;
+        }
+
         for (Asteroid asteroid : asteroids) {
             if (asteroid.x < 0 || asteroid.x > getWidth()) {
                 asteroid.speedX *= -1;
@@ -323,6 +327,11 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     private void checkAsteroidCollisions() {
+
+        if (!gameState.gameRunning || gameState.gameOver) {
+            return;
+        }
+
         for (Asteroid asteroid : asteroids) {
             float dx = shipX - asteroid.x;
 
@@ -331,11 +340,9 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
             float distance = (float) Math.sqrt(dx * dx + dy * dy);
 
             if (distance < SHIP_RADIUS + ASTEROID_RADIUS) {
-                shield -= 5;
+                gameState.decreaseShield(GameSettings.asteroidShieldDamage);
 
-                if (shield < 0) {
-                    shield = 0;
-                }
+                gameState.checkGameOver();
 
                 asteroid.x = getValidAsteroidX();
                 asteroid.y = -random.nextInt(300);
@@ -349,6 +356,11 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     private void checkFuelCollisions() {
+
+        if (!gameState.gameRunning || gameState.gameOver) {
+            return;
+        }
+
         for (int i = 0; i < fuelPickups.size(); i++) {
             FuelPickup pickup = fuelPickups.get(i);
 
@@ -358,11 +370,7 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
             float distance = (float)Math.sqrt(dx * dx + dy * dy);
 
             if (distance < SHIP_RADIUS + FUEL_RADIUS) {
-                fuel += 10;
-
-                if (fuel > 100) {
-                    fuel = 100;
-                }
+                gameState.increaseFuel(10);
 
                 fuelPickups.remove(i);
                 spawnFuel();
@@ -382,6 +390,8 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
 
     @Override
     public void onSensorChanged(SensorEvent event) {
+        if (!gameState.gameRunning || gameState.gameOver) return;
+
         float tiltX = Math.max(-5f, Math.min(event.values[0], 5f));
         float tiltY = Math.max(-5f, Math.min(event.values[1], 5f));
 
@@ -401,11 +411,11 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
     }
 
     public int getShield() {
-        return shield;
+        return gameState.shield;
     }
 
     public int getFuel() {
-        return fuel;
+        return gameState.fuel;
     }
 
     private float getValidAsteroidX() {

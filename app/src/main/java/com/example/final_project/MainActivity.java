@@ -54,6 +54,9 @@ public class MainActivity extends AppCompatActivity {
     private long fireHoldStartTime = 0;
     private boolean fireButtonHeld = false;
 
+    private ShipState shipState;
+    private int alienAttackTimer = 0;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -85,6 +88,8 @@ public class MainActivity extends AppCompatActivity {
         buttonFire = findViewById(R.id.buttonFire);
         buttonDefenseGame = findViewById(R.id.buttonDefenseGame);
         buttonFuelGame = findViewById(R.id.buttonFuelGame);
+
+        shipState = ShipState.get();
 
         // Oxygen code submission
         buttonOxygenSubmit.setOnClickListener(v -> submitOxygenCode());
@@ -119,14 +124,17 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void run() {
 
-            if (!gameState.gameRunning) {
+            if (!gameState.gameRunning || gameState.gameOver) {
                 stopGameLoop();
+                //showGameOver();
                 return;
             }
 
             updateDestinationTimer();
             updateFuel(); //decrease fuel
+            updateAlienAttacks();
             updateEmergencies();
+
             checkGameStatus(); //check if game over
             updateGameDisplay();
 
@@ -383,30 +391,28 @@ public class MainActivity extends AppCompatActivity {
     // FIRE BUTTON INTERACTION
     private boolean handleFireButton(MotionEvent event) {
 
-        if (!gameState.emergencyActive || !EmergencyManager.FIRE.equals(gameState.emergency)) {
+        if (gameState.gameOver || !gameState.emergencyActive || !EmergencyManager.FIRE.equals(gameState.emergency)) {
             return true;
         }
 
-        switch (event.getAction()) {
+        switch (event.getActionMasked()) {
+
             case MotionEvent.ACTION_DOWN:
                 fireButtonHeld = true;
                 fireHoldStartTime = SystemClock.elapsedRealtime();
-
                 textViewEmergency.setText("EXTINGUISHING FIRE...");
                 return true;
 
             case MotionEvent.ACTION_UP:
-
             case MotionEvent.ACTION_CANCEL:
                 if (fireButtonHeld) {
-
                     long holdDuration = SystemClock.elapsedRealtime() - fireHoldStartTime;
-
                     long requiredDuration = GameSettings.fireHoldDuration * 1000L;
 
                     fireButtonHeld = false;
                     fireHoldStartTime = 0;
 
+                    //Check in case game loop hasn't run yet
                     if (holdDuration >= requiredDuration) {
                         completeEmergency();
                     }
@@ -419,16 +425,28 @@ public class MainActivity extends AppCompatActivity {
         return true;
     }
 
-
     // FIRE EMERGENCY TIMER
     private void updateFireEmergency() {
 
+        if (fireButtonHeld) {
+
+            long holdDuration = SystemClock.elapsedRealtime() - fireHoldStartTime;
+
+            long requiredDuration = GameSettings.fireHoldDuration * 1000L;
+
+            // Resolve immediately after the required hold duration
+            if (holdDuration >= requiredDuration) {
+                completeEmergency();
+                return;
+            }
+        }
+
+        // Decrease deadline if emergency is still active
         if (gameState.emergencyTimeRemaining > 0) {
             gameState.emergencyTimeRemaining--;
         }
 
         if (gameState.emergencyTimeRemaining <= 0) {
-            // Response deadline expired
             gameState.failEmergency();
         }
     }
@@ -458,6 +476,33 @@ public class MainActivity extends AppCompatActivity {
 
         // Schedule the next emergency
         emergencyDelayRemaining = emergencyManager.generateEmergencyDelay();
+    }
+
+
+    private void updateAlienAttacks() {
+
+        if (gameState.gameOver || !gameState.gameRunning) return;
+
+        gameState.aliens = shipState.getAlienCount();
+
+        if (gameState.aliens <= 0) {
+            alienAttackTimer = 0;
+            return;
+        }
+
+        alienAttackTimer++;
+
+        if (alienAttackTimer >= GameSettings.alienAttackInterval) {
+
+            // Each active alien contributes damage
+            int damage = gameState.aliens * GameSettings.alienShieldDamage;
+
+            gameState.decreaseShield(damage);
+
+            alienAttackTimer = 0;
+
+            gameState.checkGameOver();
+        }
     }
 
 
