@@ -114,6 +114,8 @@ public class MainActivity extends AppCompatActivity {
         // Initialize emergency UI
         initializeEmergencyUI();
 
+        showNewMathQuestion();
+
         // Display initial values
         updateGameDisplay();
 
@@ -363,23 +365,34 @@ public class MainActivity extends AppCompatActivity {
     // SUBMIT MATH ANSWER
     private void submitMathAnswer() {
 
-        String playerInput = mathAnswerInput.getText().toString().trim();
+        if (!gameState.gameRunning || gameState.gameOver) return;
 
+        String playerInput = mathAnswerInput.getText().toString().trim();
         // Prevent empty input
         if (playerInput.isEmpty()) {
             return;
         }
 
-        int playerAnswer = Integer.parseInt(playerInput);
+        int playerAnswer;
+
+        try {
+            playerAnswer = Integer.parseInt(playerInput);
+        }
+        catch (NumberFormatException e) {
+            mathAnswerInput.setText("");
+            return;
+        }
 
         if (mathQuestion.checkAnswer(playerAnswer)) {
-            // Correct answer: repair shield
+            // Correct answer: repair global shield
             gameState.increaseShield(GameSettings.shieldRepairAmount);
 
             // Hide math components
-            textViewMathQuestion.setVisibility(View.GONE);
+            /*textViewMathQuestion.setVisibility(View.GONE);
             mathAnswerInput.setVisibility(View.GONE);
-            buttonMathSubmit.setVisibility(View.GONE);
+            buttonMathSubmit.setVisibility(View.GONE);*/
+
+            showNewMathQuestion();
 
             // Update shield display
             updateGameDisplay();
@@ -481,13 +494,22 @@ public class MainActivity extends AppCompatActivity {
         emergencyDelayRemaining = emergencyManager.generateEmergencyDelay();
     }
 
+    private void showNewMathQuestion() {
+        mathQuestion.generateMath();
+
+        textViewMathQuestion.setText(mathQuestion.getQuestion());
+        mathAnswerInput.setText("");
+
+        textViewMathQuestion.setVisibility(View.VISIBLE);
+        mathAnswerInput.setVisibility(View.VISIBLE);
+        buttonMathSubmit.setVisibility(View.VISIBLE);
+    }
+
 
     private void updateAlienAttacks() {
-
         if (gameState.gameOver || !gameState.gameRunning) return;
 
         gameState.aliens = shipState.getAlienCount();
-
         if (gameState.aliens <= 0) {
             alienAttackTimer = 0;
             return;
@@ -496,12 +518,9 @@ public class MainActivity extends AppCompatActivity {
         alienAttackTimer++;
 
         if (alienAttackTimer >= GameSettings.alienAttackInterval) {
-
             // Each active alien contributes damage
             int damage = gameState.aliens * GameSettings.alienShieldDamage;
-
             gameState.decreaseShield(damage);
-
             alienAttackTimer = 0;
 
             gameState.checkGameOver();
