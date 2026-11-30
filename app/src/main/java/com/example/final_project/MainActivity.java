@@ -167,9 +167,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (gameState.timeRemaining <= 0) {
-
             gameState.timeRemaining = 0;
-
             gameState.destinationReached = true;
             gameState.gameRunning = false;
         }
