@@ -10,6 +10,25 @@
     app:layout_constraintTop_toTopOf="parent"
     tools:context=".MainActivity">
 
+    <ImageView
+        android:id="@+id/backgroundImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:src="@drawable/spaceship_interior3"
+        android:scaleType="centerCrop" />
+
+    <View
+        android:id="@+id/emergencyRedOverlay"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="#99FF0000"
+        android:visibility="gone"
+        android:clickable="false"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <TextView
         android:id="@+id/textViewOxygenCode"
         android:layout_width="wrap_content"

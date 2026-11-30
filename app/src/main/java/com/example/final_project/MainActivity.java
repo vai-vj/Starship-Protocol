@@ -24,7 +24,10 @@ public class MainActivity extends AppCompatActivity {
     private GameState gameState;
     private EmergencyManager emergencyManager;
     private MathQuestion mathQuestion;
+    private ShipState shipState;
+    private int alienAttackTimer = 0;
 
+    private View emergencyRedOverlay;
     private TextView textViewTimer;
     private TextView textViewShield;
     private TextView textViewFuel;
@@ -54,8 +57,6 @@ public class MainActivity extends AppCompatActivity {
     private long fireHoldStartTime = 0;
     private boolean fireButtonHeld = false;
 
-    private ShipState shipState;
-    private int alienAttackTimer = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
         mathQuestion = new MathQuestion();
 
         // Connect XML components
+        emergencyRedOverlay = findViewById(R.id.emergencyRedOverlay);
         textViewTimer = findViewById(R.id.textViewTimer);
         textViewShield = findViewById(R.id.textViewShield);
         textViewFuel = findViewById(R.id.textViewFuel);
@@ -233,6 +235,7 @@ public class MainActivity extends AppCompatActivity {
         gameState.emergency = emergencyManager.generateEmergency();
 
         gameState.emergencyActive = true;
+        emergencyRedOverlay.setVisibility(View.VISIBLE);
 
         if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
             startOxygenEmergency();
@@ -454,7 +457,6 @@ public class MainActivity extends AppCompatActivity {
 
     // COMPLETE EMERGENCY
     private void completeEmergency() {
-
         gameState.emergencyActive = false;
         gameState.emergency = "NONE";
         gameState.oxygenCode = "";
@@ -467,6 +469,7 @@ public class MainActivity extends AppCompatActivity {
         fireHoldStartTime = 0;
 
         // Hide emergency components
+        emergencyRedOverlay.setVisibility(View.GONE);
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
         buttonOxygenSubmit.setVisibility(View.GONE);
