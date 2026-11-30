@@ -14,8 +14,15 @@
 
         <activity
             android:name=".StarshipDefense"
+            android:exported="false"
             android:screenOrientation="landscape"
-            android:exported="false" />
+            android:windowSoftInputMode="adjustResize"/>
+
+        <activity
+            android:name=".NavigationGameActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:windowSoftInputMode="adjustResize"/>
 
         <activity
             android:name=".MainActivity"

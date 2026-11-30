@@ -41,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
 
     private Button buttonFire;
     private Button buttonDefenseGame;
+    private Button buttonFuelGame;
 
     // GAME LOOP
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -83,6 +84,7 @@ public class MainActivity extends AppCompatActivity {
         buttonMathSubmit = findViewById(R.id.buttonSubmitMath);
         buttonFire = findViewById(R.id.buttonFire);
         buttonDefenseGame = findViewById(R.id.buttonDefenseGame);
+        buttonFuelGame = findViewById(R.id.buttonFuelGame);
 
         // Oxygen code submission
         buttonOxygenSubmit.setOnClickListener(v -> submitOxygenCode());
@@ -94,6 +96,11 @@ public class MainActivity extends AppCompatActivity {
 
         buttonDefenseGame.setOnClickListener(v -> {
             Intent intent = new Intent(MainActivity.this, StarshipDefense.class);
+            startActivity(intent);
+        });
+
+        buttonFuelGame.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, NavigationGameActivity.class);
             startActivity(intent);
         });
 
