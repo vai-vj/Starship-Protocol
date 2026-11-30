@@ -27,7 +27,11 @@ public class MainActivity extends AppCompatActivity {
     private ShipState shipState;
     private int alienAttackTimer = 0;
 
+
+    private View emergencyPanel;
+    private View mathPanel;
     private View emergencyRedOverlay;
+
     private TextView textViewTimer;
     private TextView textViewShield;
     private TextView textViewFuel;
@@ -41,10 +45,13 @@ public class MainActivity extends AppCompatActivity {
     private TextView textViewMathQuestion;
     private EditText mathAnswerInput;
     private Button buttonMathSubmit;
+    private TextView textViewMathFeedback;
+    private Button buttonCloseMath;
 
     private Button buttonFire;
     private Button buttonDefenseGame;
     private Button buttonFuelGame;
+    private Button buttonMathRepair;
 
     // GAME LOOP
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -75,6 +82,8 @@ public class MainActivity extends AppCompatActivity {
         mathQuestion = new MathQuestion();
 
         // Connect XML components
+        emergencyPanel = findViewById(R.id.emergencyPanel);
+        mathPanel = findViewById(R.id.mathPanel);
         emergencyRedOverlay = findViewById(R.id.emergencyRedOverlay);
         textViewTimer = findViewById(R.id.textViewTimer);
         textViewShield = findViewById(R.id.textViewShield);
@@ -86,10 +95,13 @@ public class MainActivity extends AppCompatActivity {
         buttonOxygenSubmit = findViewById(R.id.buttonOxygenSubmit);
         textViewMathQuestion = findViewById(R.id.textViewMathQuestion);
         mathAnswerInput = findViewById(R.id.mathAnswerInput);
+        textViewMathFeedback = findViewById(R.id.textViewMathFeedback);
+        buttonCloseMath = findViewById(R.id.buttonCloseMath);
         buttonMathSubmit = findViewById(R.id.buttonSubmitMath);
         buttonFire = findViewById(R.id.buttonFire);
         buttonDefenseGame = findViewById(R.id.buttonDefenseGame);
         buttonFuelGame = findViewById(R.id.buttonFuelGame);
+        buttonMathRepair = findViewById(R.id.buttonMathRepair);
 
         shipState = ShipState.get();
 
@@ -110,9 +122,27 @@ public class MainActivity extends AppCompatActivity {
 
         buttonFuelGame.setOnClickListener(v -> {
             if (!gameState.gameRunning || gameState.gameOver) return;
-            
+
             Intent intent = new Intent(MainActivity.this, NavigationGameActivity.class);
             startActivity(intent);
+        });
+
+        // Open math shield repair panel
+        buttonMathRepair.setOnClickListener(v -> {
+            if (!gameState.gameRunning || gameState.gameOver) return;
+
+            mathPanel.setVisibility(View.VISIBLE);
+            textViewMathFeedback.setText("");
+
+            // Generate a new question or retain previous if not answered yet
+            if (textViewMathQuestion.getText().toString().equals("[Math Question]")) {
+                showNewMathQuestion();
+            }
+        });
+
+        // Close math panel without generating a new question
+        buttonCloseMath.setOnClickListener(v -> {
+            mathPanel.setVisibility(View.GONE);
         });
 
         // Initialize emergency UI
@@ -157,15 +187,15 @@ public class MainActivity extends AppCompatActivity {
     // INITIALIZE EMERGENCY UI
     private void initializeEmergencyUI() {
 
+        emergencyPanel.setVisibility(View.GONE);
+        emergencyRedOverlay.setVisibility(View.GONE);
+
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
         buttonOxygenSubmit.setVisibility(View.GONE);
-
-        textViewMathQuestion.setVisibility(View.GONE);
-        mathAnswerInput.setVisibility(View.GONE);
-        buttonMathSubmit.setVisibility(View.GONE);
-
         buttonFire.setVisibility(View.GONE);
+
+        mathPanel.setVisibility(View.GONE);
 
         textViewEmergency.setText("Emergency: None");
     }
@@ -219,7 +249,6 @@ public class MainActivity extends AppCompatActivity {
 
     // EMERGENCY SCHEDULING
     private void updateEmergencies() {
-
         // If an emergency is already active, update it
         if (gameState.emergencyActive) {
             updateActiveEmergency();
@@ -237,11 +266,11 @@ public class MainActivity extends AppCompatActivity {
 
     // START A RANDOM EMERGENCY
     private void startEmergency() {
-
         gameState.emergency = emergencyManager.generateEmergency();
-
         gameState.emergencyActive = true;
+
         emergencyRedOverlay.setVisibility(View.VISIBLE);
+        emergencyPanel.setVisibility(View.VISIBLE);
 
         if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
             startOxygenEmergency();
@@ -254,40 +283,35 @@ public class MainActivity extends AppCompatActivity {
 
     // OXYGEN EMERGENCY
     private void startOxygenEmergency() {
-
-        // Generate and save a random code
         gameState.oxygenCode = emergencyManager.generateOxygenCode();
 
-        // Begin code display phase
         oxygenDisplayPhase = true;
         oxygenInputPhase = false;
 
         gameState.emergencyTimeRemaining = GameSettings.oxygenCodeDisplayTime;
 
-        // Display the code
         textViewEmergency.setText("OXYGEN EMERGENCY!");
 
         textViewOxygenCode.setText(gameState.oxygenCode);
         textViewOxygenCode.setVisibility(View.VISIBLE);
 
-        // Hide input until the player memorizes the code
         oxygenCodeInput.setText("");
         oxygenCodeInput.setVisibility(View.GONE);
+
         buttonOxygenSubmit.setVisibility(View.GONE);
-
         buttonFire.setVisibility(View.GONE);
-    }
 
+        emergencyPanel.setVisibility(View.VISIBLE);
+    }
 
     // FIRE EMERGENCY
     private void startFireEmergency() {
-
         oxygenDisplayPhase = false;
         oxygenInputPhase = false;
 
         gameState.emergencyTimeRemaining = GameSettings.fireResponseTime;
 
-        textViewEmergency.setText("FIRE EMERGENCY! HOLD BUTTON!");
+        textViewEmergency.setText("FIRE EMERGENCY!");
 
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
@@ -295,14 +319,14 @@ public class MainActivity extends AppCompatActivity {
 
         buttonFire.setVisibility(View.VISIBLE);
 
+        emergencyPanel.setVisibility(View.VISIBLE);
+
         fireButtonHeld = false;
         fireHoldStartTime = 0;
     }
 
-
     // UPDATE ACTIVE EMERGENCY
     private void updateActiveEmergency() {
-
         if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
             updateOxygenEmergency();
         }
@@ -314,7 +338,6 @@ public class MainActivity extends AppCompatActivity {
 
     // OXYGEN EMERGENCY TIMER
     private void updateOxygenEmergency() {
-
         if (gameState.emergencyTimeRemaining > 0) {
             gameState.emergencyTimeRemaining--;
         }
@@ -337,10 +360,10 @@ public class MainActivity extends AppCompatActivity {
 
                 textViewEmergency.setText("ENTER OXYGEN CODE!");
             }
-
-        } else if (oxygenInputPhase) {
+        }
+        else if (oxygenInputPhase) {
+            // Player ran out of time
             if (gameState.emergencyTimeRemaining <= 0) {
-                // Player ran out of time
                 gameState.failEmergency();
             }
         }
@@ -349,7 +372,6 @@ public class MainActivity extends AppCompatActivity {
 
     // SUBMIT OXYGEN CODE
     private void submitOxygenCode() {
-
         if (!gameState.emergencyActive || !oxygenInputPhase) {
             return;
         }
@@ -368,12 +390,13 @@ public class MainActivity extends AppCompatActivity {
 
     // SUBMIT MATH ANSWER
     private void submitMathAnswer() {
-
         if (!gameState.gameRunning || gameState.gameOver) return;
 
         String playerInput = mathAnswerInput.getText().toString().trim();
-        // Prevent empty input
+
         if (playerInput.isEmpty()) {
+            textViewMathFeedback.setText("Enter an answer!");
+            textViewMathFeedback.setTextColor(android.graphics.Color.YELLOW);
             return;
         }
 
@@ -383,34 +406,32 @@ public class MainActivity extends AppCompatActivity {
             playerAnswer = Integer.parseInt(playerInput);
         }
         catch (NumberFormatException e) {
+            textViewMathFeedback.setText("Invalid answer!");
+            textViewMathFeedback.setTextColor(android.graphics.Color.RED);
             mathAnswerInput.setText("");
             return;
         }
 
         if (mathQuestion.checkAnswer(playerAnswer)) {
-            // Correct answer: repair global shield
+            // Correct answer
             gameState.increaseShield(GameSettings.shieldRepairAmount);
 
-            // Hide math components
-            /*textViewMathQuestion.setVisibility(View.GONE);
-            mathAnswerInput.setVisibility(View.GONE);
-            buttonMathSubmit.setVisibility(View.GONE);*/
+            textViewMathFeedback.setText("Correct! Shield +" + GameSettings.shieldRepairAmount + "%");
+            textViewMathFeedback.setTextColor(android.graphics.Color.GREEN);
 
             showNewMathQuestion();
-
-            // Update shield display
             updateGameDisplay();
         }
         else {
-            // Incorrect answer
+            // Incorrect feedback
+            textViewMathFeedback.setText("Incorrect! Try again.");
+            textViewMathFeedback.setTextColor(android.graphics.Color.RED);
             mathAnswerInput.setText("");
         }
     }
 
-
     // FIRE BUTTON INTERACTION
     private boolean handleFireButton(MotionEvent event) {
-
         if (gameState.gameOver || !gameState.emergencyActive || !EmergencyManager.FIRE.equals(gameState.emergency)) {
             return true;
         }
@@ -485,8 +506,11 @@ public class MainActivity extends AppCompatActivity {
         fireButtonHeld = false;
         fireHoldStartTime = 0;
 
-        // Hide emergency components
+        // Hide the emergency interface
         emergencyRedOverlay.setVisibility(View.GONE);
+        emergencyPanel.setVisibility(View.GONE);
+
+        // Hide individual emergency controls
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
         buttonOxygenSubmit.setVisibility(View.GONE);
@@ -494,19 +518,15 @@ public class MainActivity extends AppCompatActivity {
 
         textViewEmergency.setText("Emergency: Resolved");
 
-        // Schedule the next emergency
+        // Schedule next emergency
         emergencyDelayRemaining = emergencyManager.generateEmergencyDelay();
     }
 
+
     private void showNewMathQuestion() {
         mathQuestion.generateMath();
-
         textViewMathQuestion.setText(mathQuestion.getQuestion());
         mathAnswerInput.setText("");
-
-        textViewMathQuestion.setVisibility(View.VISIBLE);
-        mathAnswerInput.setVisibility(View.VISIBLE);
-        buttonMathSubmit.setVisibility(View.VISIBLE);
     }
 
 
@@ -579,17 +599,22 @@ public class MainActivity extends AppCompatActivity {
         buttonFire.setEnabled(false);
         buttonOxygenSubmit.setEnabled(false);
         buttonMathSubmit.setEnabled(false);
+        buttonMathRepair.setEnabled(false);
+        buttonCloseMath.setEnabled(false);
 
-        // Hide emergency overlay
+        // Hide emergency UI
         emergencyRedOverlay.setVisibility(View.GONE);
 
-        // Hide emergency controls
+        mathPanel.setVisibility(View.GONE);
+        emergencyPanel.setVisibility(View.GONE);
+
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
         buttonOxygenSubmit.setVisibility(View.GONE);
         buttonFire.setVisibility(View.GONE);
 
         textViewEmergency.setText("GAME OVER!");
+
     }
 
 
