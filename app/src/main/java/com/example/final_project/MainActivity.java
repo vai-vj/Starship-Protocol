@@ -102,11 +102,15 @@ public class MainActivity extends AppCompatActivity {
         buttonFire.setOnTouchListener((v, event) -> handleFireButton(event));
 
         buttonDefenseGame.setOnClickListener(v -> {
+            if (!gameState.gameRunning || gameState.gameOver) return;
+
             Intent intent = new Intent(MainActivity.this, StarshipDefense.class);
             startActivity(intent);
         });
 
         buttonFuelGame.setOnClickListener(v -> {
+            if (!gameState.gameRunning || gameState.gameOver) return;
+            
             Intent intent = new Intent(MainActivity.this, NavigationGameActivity.class);
             startActivity(intent);
         });
@@ -130,7 +134,7 @@ public class MainActivity extends AppCompatActivity {
 
             if (!gameState.gameRunning || gameState.gameOver) {
                 stopGameLoop();
-                //showGameOver();
+                showGameOver();
                 return;
             }
 
@@ -550,14 +554,42 @@ public class MainActivity extends AppCompatActivity {
 
     private void checkGameStatus() {
         if (gameState.checkGameOver()) {
-            textViewEmergency.setText("GAME OVER!");
-            // Stop further game updates
-            stopGameLoop();
+            showGameOver();
         }
         else if (gameState.destinationReached) {
             textViewEmergency.setText("DESTINATION REACHED!");
             stopGameLoop();
+
+            buttonDefenseGame.setEnabled(false);
+            buttonFuelGame.setEnabled(false);
+            buttonFire.setEnabled(false);
+            buttonOxygenSubmit.setEnabled(false);
+            buttonMathSubmit.setEnabled(false);
         }
+    }
+
+    private void showGameOver() {
+
+        gameState.endGame();
+        stopGameLoop();
+
+        // Disable hub buttons
+        buttonDefenseGame.setEnabled(false);
+        buttonFuelGame.setEnabled(false);
+        buttonFire.setEnabled(false);
+        buttonOxygenSubmit.setEnabled(false);
+        buttonMathSubmit.setEnabled(false);
+
+        // Hide emergency overlay
+        emergencyRedOverlay.setVisibility(View.GONE);
+
+        // Hide emergency controls
+        textViewOxygenCode.setVisibility(View.GONE);
+        oxygenCodeInput.setVisibility(View.GONE);
+        buttonOxygenSubmit.setVisibility(View.GONE);
+        buttonFire.setVisibility(View.GONE);
+
+        textViewEmergency.setText("GAME OVER!");
     }
 
 

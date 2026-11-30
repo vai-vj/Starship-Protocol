@@ -20,6 +20,7 @@ import java.util.List;
 
 public class GameView extends SurfaceView implements SurfaceHolder.Callback, Runnable {
 
+    private final GameState gameState = GameState.getInstance();
     private static final String TAG = "GameView";
 
     // ---------- tunables ----------
@@ -185,6 +186,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     // ---------- input ----------
     @Override
     public boolean onTouchEvent(MotionEvent e) {
+        if (!gameState.gameRunning || gameState.gameOver) {
+            return true;
+        }
+
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 lastTouchX = e.getX();
@@ -206,7 +211,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     @Override
     public void run() {
         long last = SystemClock.elapsedRealtime();
-        while (running) {
+        while (running && gameState.gameRunning && !gameState.gameOver) {
             long now = SystemClock.elapsedRealtime();
             float dt = Math.min((now - last) / 1000f, 0.1f); //delta time
             last = now;

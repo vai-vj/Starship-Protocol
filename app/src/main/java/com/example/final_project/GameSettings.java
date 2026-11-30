@@ -22,13 +22,14 @@ public class GameSettings {
     public static int fireResponseTime = 8;
 
     // Shield repair
-    public static int shieldRepairAmount = 5;
+    public static int shieldRepairAmount = 10;
 
     // Asteroids
-    public static int asteroidShieldDamage = 10;
+    public static int asteroidShieldDamage = 5;
 
     // Alien attacks
-    public static int alienShieldDamage = 3;
+    public static int alienShieldDamage = 1;
+    public static int alienAttackInterval = 10;
 
     // ==============================
     // DIFFICULTY PRESETS
