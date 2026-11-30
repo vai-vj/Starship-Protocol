@@ -39,45 +39,50 @@ public class GameState {
     public boolean emergencyActive = false; //prevent multiple emergencies to occur simultaneously
 
 
-    //RESOURCE FUNCTIONS
+    //RESOURCE FUNCTIONS (synchronized across activities)
     ////////////////////////////////////////////////
-    public void increaseFuel(int amount) {
+    public synchronized void increaseFuel(int amount) {
+        if (gameOver) return;
         fuel = Math.min(MAX_FUEL, fuel + amount);
     }
 
-    public void decreaseFuel(int amount) {
+    public synchronized void decreaseFuel(int amount) {
+        if (gameOver) return;
         fuel = Math.max(0, fuel - amount);
     }
 
-    public void increaseShield(int amount) {
+    public synchronized void increaseShield(int amount) {
+        if (gameOver) return;
         shield = Math.min(MAX_SHIELD, shield + amount);
     }
 
-    public void decreaseShield(int amount) {
+    public synchronized void decreaseShield(int amount) {
+        if (gameOver) return;
         shield = Math.max(0, shield - amount);
     }
 
-    public void addAlien() {
-        aliens++;
-    }
+    public synchronized boolean checkGameOver() {
+        if (gameOver) return true;
 
-    public void defeatAlien() {
-        aliens = Math.max(0, aliens-1);
-    }
-
-
-    //GAME END CONDITIONS
-    /////////////////////////////////////////////
-    public boolean checkGameOver() {
         if (shield <= 0 || fuel <= 0 || emergencyFailed) {
             gameOver = true;
             gameRunning = false;
         }
+
         return gameOver;
     }
 
-    public void failEmergency() {
+    public synchronized void failEmergency() {
         emergencyFailed = true;
+        gameOver = true;
+        gameRunning = false;
+    }
+
+
+    //END GAME STATUS
+    ////////////////////////////////////////////
+
+    public synchronized void endGame() {
         gameOver = true;
         gameRunning = false;
     }
