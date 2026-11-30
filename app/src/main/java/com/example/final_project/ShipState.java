@@ -1,0 +1,54 @@
+package com.example.final_project;
+
+import android.os.SystemClock;
+
+/**
+ * Instead of running a timer that only works while an Activity is open, the alien
+ * count is computed from elapsed time whenever someone asks for it. That means it
+ * keeps "increasing" while the minigame is closed.
+ * The hub can call ShipState.get().getAlienCount() whenever it needs to apply shield damage.
+ */
+public final class ShipState {
+    private static final ShipState INSTANCE = new ShipState();
+    public static ShipState get() { return INSTANCE; }
+    private ShipState() {}
+
+    // Settings to tweak:
+    // (easy)   With 20s spawn rate, it takes 5 minutes to reach the cap.
+    // (medium) With 16s spawn rate, it takes 4 minutes to reach the cap.
+    // (hard)   With 12s spawn rate, it takes 3 minutes to reach the cap.
+    private long alienSpawnRateMs = 2000;
+    private int alienCap = 15;
+    private int alienCount = 0;
+    private long lastSpawnMs = SystemClock.elapsedRealtime();
+
+    public synchronized void setDifficulty(long spawnRateMs, int cap) {
+        tick();
+        alienSpawnRateMs = spawnRateMs;
+        alienCap = cap;
+    }
+
+    public synchronized int getAlienCount() {
+        tick();
+        return alienCount;
+    }
+
+    public synchronized void alienKilled() {
+        tick();
+        if (alienCount > 0) alienCount--;
+    }
+
+    private void tick() {
+        long now = SystemClock.elapsedRealtime();
+        if (alienCount >= alienCap) {
+            lastSpawnMs = now;
+            return;
+        }
+        long elapsed = now - lastSpawnMs;
+        if (elapsed >= alienSpawnRateMs) {
+            int add = (int) (elapsed / alienSpawnRateMs);
+            alienCount = Math.min(alienCap, alienCount + add);
+            lastSpawnMs += add * alienSpawnRateMs;
+        }
+    }
+}

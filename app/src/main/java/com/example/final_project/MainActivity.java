@@ -1,5 +1,6 @@
 package com.example.final_project;
 
+import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -39,6 +40,7 @@ public class MainActivity extends AppCompatActivity {
     private Button buttonMathSubmit;
 
     private Button buttonFire;
+    private Button buttonDefenseGame;
 
     // GAME LOOP
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -80,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
         mathAnswerInput = findViewById(R.id.mathAnswerInput);
         buttonMathSubmit = findViewById(R.id.buttonSubmitMath);
         buttonFire = findViewById(R.id.buttonFire);
+        buttonDefenseGame = findViewById(R.id.buttonDefenseGame);
 
         // Oxygen code submission
         buttonOxygenSubmit.setOnClickListener(v -> submitOxygenCode());
@@ -88,6 +91,11 @@ public class MainActivity extends AppCompatActivity {
 
         // Fire button hold interaction
         buttonFire.setOnTouchListener((v, event) -> handleFireButton(event));
+
+        buttonDefenseGame.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, StarshipDefense.class);
+            startActivity(intent);
+        });
 
         // Initialize emergency UI
         initializeEmergencyUI();
