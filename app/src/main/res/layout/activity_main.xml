@@ -153,11 +153,23 @@
                 android:textSize="22sp"/>
 
             <TextView
+                android:id="@+id/textViewInstructions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Hold to Extinguish Fire"
+                android:textAlignment="center"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:visibility="gone"/>
+
+            <TextView
                 android:id="@+id/textViewOxygenCode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:text="[Oxygen Code]"
+                android:textAlignment="center"
                 android:textColor="#FFFFFF"
                 android:textSize="26sp"
                 android:textStyle="bold"
@@ -170,6 +182,7 @@
                 android:layout_marginTop="12dp"
                 android:hint="Enter oxygen code"
                 android:inputType="number"
+                android:textAlignment="center"
                 android:textColor="#FFFFFF"
                 android:textColorHint="#BBBBBB"
                 android:textSize="18sp"
@@ -188,7 +201,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="HOLD TO EXTINGUISH FIRE"
+                android:text="HOLD"
                 android:visibility="gone"/>
 
         </LinearLayout>
@@ -261,6 +274,7 @@
                 android:layout_marginTop="12dp"
                 android:hint="Enter answer"
                 android:inputType="numberSigned"
+                android:textAlignment="center"
                 android:textColor="#FFFFFF"
                 android:textColorHint="#BBBBBB"
                 android:textSize="18sp"/>
