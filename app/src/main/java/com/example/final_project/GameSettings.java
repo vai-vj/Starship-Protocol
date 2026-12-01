@@ -5,7 +5,7 @@ public class GameSettings {
     public static int destinationTime = 300;
 
     // Fuel depletion rate
-    public static int fuelDecreaseInterval = 5;
+    public static int fuelDecreaseInterval = 5; //sec
     public static int fuelDecreaseAmount = 3;
 
     // Emergency timing (seconds)
@@ -16,14 +16,14 @@ public class GameSettings {
     public static int oxygenCodeLength = 5;
     public static int oxygenCodeDisplayTime = 5;
     public static final int oxygenMemorizationDelay = 3;
-    public static int oxygenResponseTime = 10;
+    public static int oxygenResponseTime = 13;
 
     // Fire emergency
     public static int fireHoldDuration = 5;
     public static int fireResponseTime = 20;
 
     // Shield repair
-    public static int shieldRepairAmount = 10;
+    public static int shieldRepairAmount = 5;
 
     // Asteroids
     public static int asteroidShieldDamage = 5;
@@ -47,8 +47,8 @@ public class GameSettings {
         maxEmergencyDelay = 60;
 
         oxygenCodeLength = 3;
-        oxygenCodeDisplayTime = 8;
-        oxygenResponseTime = 25;
+        oxygenCodeDisplayTime = 12;
+        oxygenResponseTime = 20;
 
         fireResponseTime = 25;
 
@@ -66,8 +66,8 @@ public class GameSettings {
         maxEmergencyDelay = 45;
 
         oxygenCodeLength = 4;
-        oxygenCodeDisplayTime = 5;
-        oxygenResponseTime = 10;
+        oxygenCodeDisplayTime = 9;
+        oxygenResponseTime = 13;
 
         fireResponseTime = 20;
 
@@ -85,8 +85,8 @@ public class GameSettings {
         maxEmergencyDelay = 30;
 
         oxygenCodeLength = 6;
-        oxygenCodeDisplayTime = 3;
-        oxygenResponseTime = 7;
+        oxygenCodeDisplayTime = 7;
+        oxygenResponseTime = 10;
 
         fireResponseTime = 15;
 
