@@ -54,5 +54,6 @@ public final class ShipState {
 
     public void reset() {
         alienCount = 0;
+        lastSpawnMs = SystemClock.elapsedRealtime();
     }
 }
