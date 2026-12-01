@@ -1,7 +1,6 @@
 package com.example.final_project;
 
 public class GameState {
-
     private static final GameState instance = new GameState();
 
     public static GameState getInstance() {
@@ -9,7 +8,6 @@ public class GameState {
     }
 
     //GLOBAL VARIABLES
-    ////////////////////////////////////////////////
     //Time til destination (sec)
     public int timeRemaining = 300;
 
@@ -32,16 +30,14 @@ public class GameState {
 
 
     //GAME STATUS
-    ////////////////////////////////////////////////
     public boolean gameRunning = true;
     public boolean destinationReached = false;
     public boolean gameOver = false;
-    public boolean emergencyActive = false; //prevent multiple emergencies to occur simultaneously
+    public boolean emergencyActive = false; //prevent simultaneous emergencies
     public String gameOverReason = "";
 
 
     //RESOURCE FUNCTIONS (synchronized across activities)
-    ////////////////////////////////////////////////
     public synchronized void increaseFuel(int amount) {
         if (gameOver) return;
         fuel = Math.min(MAX_FUEL, fuel + amount);
@@ -83,18 +79,10 @@ public class GameState {
         return gameOver;
     }
 
+    //End game with specific emergency reason
     public synchronized void failEmergency(String reason) {
         emergencyFailed = true;
         gameOverReason = reason;
-        gameOver = true;
-        gameRunning = false;
-    }
-
-
-    //END GAME STATUS
-    ////////////////////////////////////////////
-
-    public synchronized void endGame() {
         gameOver = true;
         gameRunning = false;
     }
@@ -105,7 +93,6 @@ public class GameState {
 
         shield = 100;
         fuel = 100;
-
         aliens = 0;
 
         emergency = "NONE";
@@ -118,8 +105,6 @@ public class GameState {
         gameRunning = true;
         destinationReached = false;
         gameOver = false;
-
         gameOverReason = "";
     }
-
 }

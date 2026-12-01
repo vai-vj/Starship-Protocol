@@ -40,9 +40,11 @@ public class MainActivity extends AppCompatActivity {
     private TextView textViewAliens;
     private TextView textViewEmergency;
 
+    private TextView textViewInstructions;
     private TextView textViewOxygenCode;
     private EditText oxygenCodeInput;
     private Button buttonOxygenSubmit;
+    private Button buttonFire;
 
     private TextView textViewMathQuestion;
     private EditText mathAnswerInput;
@@ -50,29 +52,29 @@ public class MainActivity extends AppCompatActivity {
     private TextView textViewMathFeedback;
     private Button buttonCloseMath;
 
-    private Button buttonFire;
     private Button buttonDefenseGame;
     private Button buttonFuelGame;
     private Button buttonMathRepair;
 
-    // GAME LOOP
+    // Game loop
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private boolean gameLoopRunning = false;
+    private boolean hubRunning = false;
 
+    // Default setting
     private int fuelTimer = 0;
     private int emergencyDelayRemaining = 0;
+    private boolean emergencyPending = false;
     private boolean oxygenDisplayPhase = false;
     private boolean oxygenMemorizationPhase = false;
     private boolean oxygenInputPhase = false;
     private long fireHoldStartTime = 0;
     private boolean fireButtonHeld = false;
+    private boolean hubVisible = false;
     private boolean gameEndLaunched = false;
 
-    private boolean hubVisible = false;
-    private boolean emergencyPending = false;
-
-
-
+    //
+    // ACTIVITY LIFECYCLE & INITIALIZATION //
+    //
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -88,6 +90,7 @@ public class MainActivity extends AppCompatActivity {
         gameState = GameState.getInstance();
         emergencyManager = new EmergencyManager();
         mathQuestion = new MathQuestion();
+        shipState = ShipState.get();
 
         // Connect XML components
         emergencyPanel = findViewById(R.id.emergencyPanel);
@@ -98,6 +101,7 @@ public class MainActivity extends AppCompatActivity {
         textViewFuel = findViewById(R.id.textViewFuel);
         textViewAliens = findViewById(R.id.textViewAliens);
         textViewEmergency = findViewById(R.id.textViewEmergency);
+        textViewInstructions = findViewById(R.id.textViewInstructions);
         textViewOxygenCode = findViewById(R.id.textViewOxygenCode);
         oxygenCodeInput = findViewById(R.id.oxygenCodeInput);
         buttonOxygenSubmit = findViewById(R.id.buttonOxygenSubmit);
@@ -111,34 +115,14 @@ public class MainActivity extends AppCompatActivity {
         buttonFuelGame = findViewById(R.id.buttonFuelGame);
         buttonMathRepair = findViewById(R.id.buttonMathRepair);
 
-        shipState = ShipState.get();
-
-        // Oxygen code submission
+        // Button OnClick Listeners
         buttonOxygenSubmit.setOnClickListener(v -> submitOxygenCode());
-        // Math answer submission
-        buttonMathSubmit.setOnClickListener(v -> submitMathAnswer());
 
-        // Fire button hold interaction
         buttonFire.setOnTouchListener((v, event) -> handleFireButton(event));
 
-        buttonDefenseGame.setOnClickListener(v -> {
-            if (!gameState.gameRunning || gameState.gameOver) return;
-
-            Intent intent = new Intent(MainActivity.this, StarshipDefense.class);
-            startActivity(intent);
-        });
-
-        buttonFuelGame.setOnClickListener(v -> {
-            if (!gameState.gameRunning || gameState.gameOver) return;
-
-            Intent intent = new Intent(MainActivity.this, NavigationGameActivity.class);
-            startActivity(intent);
-        });
-
-        // Open math shield repair panel
         buttonMathRepair.setOnClickListener(v -> {
-            if (!gameState.gameRunning || gameState.gameOver) return;
-
+            if (!gameState.gameRunning || gameState.gameOver)
+                return;
             mathPanel.setVisibility(View.VISIBLE);
             textViewMathFeedback.setText("");
 
@@ -148,73 +132,50 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // Close math panel without generating a new question
+        buttonMathSubmit.setOnClickListener(v -> submitMathAnswer());
+
         buttonCloseMath.setOnClickListener(v -> {
             mathPanel.setVisibility(View.GONE);
         });
 
-        // Initialize emergency UI
+        buttonDefenseGame.setOnClickListener(v -> {
+            if (!gameState.gameRunning || gameState.gameOver)
+                return;
+            Intent intent = new Intent(MainActivity.this, StarshipDefense.class);
+            startActivity(intent);
+        });
+
+        buttonFuelGame.setOnClickListener(v -> {
+            if (!gameState.gameRunning || gameState.gameOver)
+                return;
+            Intent intent = new Intent(MainActivity.this, NavigationGameActivity.class);
+            startActivity(intent);
+        });
+
         initializeEmergencyUI();
-
         showNewMathQuestion();
-
-        // Display initial values
         updateGameDisplay();
-
         // Generate the first emergency delay
         emergencyDelayRemaining = emergencyManager.generateEmergencyDelay();
     }
 
-    // MAIN GAME LOOP
-    private final Runnable gameLoop = new Runnable() {
-        @Override
-        public void run() {
 
-            if (!gameState.gameRunning || gameState.gameOver) {
-                stopGameLoop();
-                showGameOver();
-                return;
-            }
-
-            updateDestinationTimer();
-            if (gameState.destinationReached) {
-                stopGameLoop();
-                showGameOver();
-                return;
-            }
-            updateFuel(); //decrease fuel
-            updateAlienAttacks();
-            updateEmergencies();
-
-            checkGameStatus(); //check if game over
-            updateGameDisplay();
-
-            // Run again after one second
-            if (gameState.gameRunning) {
-                handler.postDelayed(this, 1000);
-            }
-        }
-    };
-
-
-    // INITIALIZE EMERGENCY UI
     private void initializeEmergencyUI() {
-
         emergencyPanel.setVisibility(View.GONE);
         emergencyRedOverlay.setVisibility(View.GONE);
+        mathPanel.setVisibility(View.GONE);
 
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
         buttonOxygenSubmit.setVisibility(View.GONE);
         buttonFire.setVisibility(View.GONE);
-
-        mathPanel.setVisibility(View.GONE);
+        textViewInstructions.setVisibility(View.GONE);
 
         textViewEmergency.setText("Emergency: None");
     }
 
 
-    // START AND STOP GAME LOOP
+    // Detect return to Hub
     @Override
     protected void onResume() {
         super.onResume();
@@ -229,27 +190,72 @@ public class MainActivity extends AppCompatActivity {
             activateEmergencyUI();
         }
 
-        if (!gameLoopRunning && gameState.gameRunning) {
-            gameLoopRunning = true;
+        if (!hubRunning && gameState.gameRunning) {
+            hubRunning = true;
             handler.postDelayed(gameLoop, 1000);
         }
     }
 
+
+    //Detect leaving Hub (to minigames)
     @Override
     protected void onPause() {
         super.onPause();
         hubVisible = false;
     }
 
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopGameLoop();
+    }
+
+    //
+    // MAIN GAME LOOP
+    //
+    private final Runnable gameLoop = new Runnable() {
+        @Override
+        public void run() {
+
+            if (!gameState.gameRunning || gameState.gameOver) {
+                stopGameLoop();
+                showGameOver();
+                return;
+            }
+
+            // Check if destination is reached for success screen before updating rest
+            updateDestinationTimer();
+            if (gameState.destinationReached) {
+                stopGameLoop();
+                showGameOver();
+                return;
+            }
+            updateFuel();
+            updateAlienAttacks();
+            updateEmergencies();
+
+            // Provides reason for why game ended
+            if (gameState.checkGameOver()) {
+                showGameOver();
+            }
+            updateGameDisplay();
+
+            // Run again after one second
+            if (gameState.gameRunning) {
+                handler.postDelayed(this, 1000);
+            }
+        }
+    };
+
+
     private void stopGameLoop() {
         handler.removeCallbacks(gameLoop);
-        gameLoopRunning = false;
+        hubRunning = false;
     }
 
 
-    // DESTINATION TIMER
     private void updateDestinationTimer() {
-
         if (gameState.timeRemaining > 0) {
             gameState.timeRemaining--;
         }
@@ -262,9 +268,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-    // FUEL DEPLETION
     private void updateFuel() {
-
         fuelTimer++;
 
         if (fuelTimer >= GameSettings.fuelDecreaseInterval) {
@@ -274,86 +278,109 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-    // EMERGENCY SCHEDULING
-    private void updateEmergencies() {
+    private void updateAlienAttacks() {
+        if (gameState.gameOver || !gameState.gameRunning) return;
 
-        if (emergencyPending) {
-
-            gameState.emergencyTimeRemaining--;
-
-            if (EmergencyManager.FIRE.equals(gameState.emergency)) {
-
-                // Fire countdown runs immediately.
-                if (gameState.emergencyTimeRemaining <= 0) {
-                    gameState.failEmergency(
-                            "Fire was not extinguished before the deadline!");
-                }
-
-            } else if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
-
-                // Give the player 5 seconds to return to the hub.
-                if (gameState.emergencyTimeRemaining <= 0) {
-
-                    emergencyPending = false;
-
-                    // Start oxygen emergency even if the user is still
-                    // in the minigame.
-                    startOxygenEmergency();
-                }
-            }
-
+        gameState.aliens = shipState.getAlienCount();
+        if (gameState.aliens <= 0) {
+            alienAttackTimer = 0;
             return;
         }
 
+        alienAttackTimer++;
+
+        if (alienAttackTimer >= GameSettings.alienAttackInterval) {
+            // Each active alien contributes damage
+            int damage = gameState.aliens * GameSettings.alienShieldDamage;
+            gameState.decreaseShield(damage);
+            alienAttackTimer = 0;
+
+            gameState.checkGameOver();
+        }
+    }
+
+    //
+    // EMERGENCY MANAGEMENT
+    //
+    private void updateEmergencies() {
+        // If emergency is pending, check if timer is done
+        if (emergencyPending) {
+            gameState.emergencyTimeRemaining--;
+
+            if (EmergencyManager.FIRE.equals(gameState.emergency)) {
+                // if fire response time ended -> failed
+                if (gameState.emergencyTimeRemaining <= 0) {
+                    gameState.failEmergency("Fire was not extinguished before the deadline!");
+                }
+            }
+            else if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
+                // if 5-sec leeway ended -> start the emergency in phases
+                if (gameState.emergencyTimeRemaining <= 0) {
+                    emergencyPending = false;
+                    startOxygenEmergency();
+                }
+            }
+            return;
+        }
+
+        // If emergency is currently active, update if in the hub
         if (gameState.emergencyActive) {
-            // Only update the emergency UI when the hub is visible.
             if (!hubVisible) {
                 return;
             }
-
             updateActiveEmergency();
             return;
         }
 
         emergencyDelayRemaining--;
 
+        // No current emergency but time to trigger one
         if (emergencyDelayRemaining <= 0) {
             startEmergency();
         }
     }
 
 
-    // START A RANDOM EMERGENCY
+    // Starts the (first) timer for each corresponding emergency
     private void startEmergency() {
         gameState.emergency = emergencyManager.generateEmergency();
         gameState.emergencyActive = true;
 
-        if (EmergencyManager.FIRE.equals(gameState.emergency)) {
-            // Always initialize the fire countdown immediately.
-            gameState.emergencyTimeRemaining = GameSettings.fireResponseTime;
+        emergencyPending = false;
+        oxygenDisplayPhase = false;
+        oxygenMemorizationPhase = false;
+        oxygenInputPhase = false;
 
+        //Set appropriate timer based on the emergency
+        if (EmergencyManager.FIRE.equals(gameState.emergency)) {
+            gameState.emergencyTimeRemaining = GameSettings.fireResponseTime;
             fireButtonHeld = false;
             fireHoldStartTime = 0;
         }
         else if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
-            // Give the player 5 seconds to return to the hub.
+            // 5 seconds leeway to return to the hub
             gameState.emergencyTimeRemaining = 5;
         }
 
+        // If not in the hub, indicate the emergency with pop-up toast
         if (!hubVisible) {
             emergencyPending = true;
 
-            Toast.makeText(MainActivity.this,
+            Toast.makeText(
+                    MainActivity.this,
                     "EMERGENCY! Return to the spaceship hub!",
-                    Toast.LENGTH_LONG).show();
+                    Toast.LENGTH_LONG
+            ).show();
 
             return;
         }
 
+        // Only when in the hub
         activateEmergencyUI();
     }
 
 
+    // Activate the appropriate Emergency UI (Fire or Oxygen phases)
     private void activateEmergencyUI() {
         emergencyPending = false;
 
@@ -361,90 +388,20 @@ public class MainActivity extends AppCompatActivity {
         emergencyPanel.setVisibility(View.VISIBLE);
 
         if (EmergencyManager.FIRE.equals(gameState.emergency)) {
-            textViewEmergency.setText("FIRE EMERGENCY!");
-            buttonFire.setVisibility(View.VISIBLE);
+            showFireEmergencyUI();
         }
         else if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
-            // If oxygen has not started yet, start it now.
             if (!oxygenDisplayPhase && !oxygenMemorizationPhase && !oxygenInputPhase) {
                 startOxygenEmergency();
             }
             else {
-                // Show the current phase when user returns.
+                //Oxygen emergency already started
                 updateOxygenEmergencyUI();
             }
         }
     }
 
 
-    private void updateOxygenEmergencyUI() {
-        if (oxygenDisplayPhase) {
-            textViewEmergency.setText("OXYGEN EMERGENCY!");
-            textViewOxygenCode.setVisibility(View.VISIBLE);
-            oxygenCodeInput.setVisibility(View.GONE);
-            buttonOxygenSubmit.setVisibility(View.GONE);
-        }
-        else if (oxygenMemorizationPhase) {
-            textViewEmergency.setText("MEMORIZE THE CODE...");
-            textViewOxygenCode.setVisibility(View.GONE);
-            oxygenCodeInput.setVisibility(View.GONE);
-            buttonOxygenSubmit.setVisibility(View.GONE);
-        }
-        else if (oxygenInputPhase) {
-            textViewEmergency.setText("ENTER OXYGEN CODE!");
-            textViewOxygenCode.setVisibility(View.GONE);
-            oxygenCodeInput.setVisibility(View.VISIBLE);
-            buttonOxygenSubmit.setVisibility(View.VISIBLE);
-        }
-    }
-
-
-    // OXYGEN EMERGENCY
-    private void startOxygenEmergency() {
-        gameState.oxygenCode = emergencyManager.generateOxygenCode();
-
-        oxygenDisplayPhase = true;
-        oxygenMemorizationPhase = false;
-        oxygenInputPhase = false;
-
-        gameState.emergencyTimeRemaining = GameSettings.oxygenCodeDisplayTime;
-
-        if (hubVisible) {
-            emergencyRedOverlay.setVisibility(View.VISIBLE);
-            emergencyPanel.setVisibility(View.VISIBLE);
-
-            textViewEmergency.setText("OXYGEN EMERGENCY!");
-            textViewOxygenCode.setText(gameState.oxygenCode);
-            textViewOxygenCode.setVisibility(View.VISIBLE);
-
-            oxygenCodeInput.setText("");
-            oxygenCodeInput.setVisibility(View.GONE);
-            buttonOxygenSubmit.setVisibility(View.GONE);
-        }
-    }
-
-    // FIRE EMERGENCY
-    private void startFireEmergency() {
-        oxygenDisplayPhase = false;
-        oxygenInputPhase = false;
-
-        gameState.emergencyTimeRemaining = GameSettings.fireResponseTime;
-
-        textViewEmergency.setText("FIRE EMERGENCY!");
-
-        textViewOxygenCode.setVisibility(View.GONE);
-        oxygenCodeInput.setVisibility(View.GONE);
-        buttonOxygenSubmit.setVisibility(View.GONE);
-
-        buttonFire.setVisibility(View.VISIBLE);
-
-        emergencyPanel.setVisibility(View.VISIBLE);
-
-        fireButtonHeld = false;
-        fireHoldStartTime = 0;
-    }
-
-    // UPDATE ACTIVE EMERGENCY
     private void updateActiveEmergency() {
         if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
             updateOxygenEmergency();
@@ -455,47 +412,159 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-    // OXYGEN EMERGENCY TIMER
+    //
+    // FIRE EMERGENCY
+    //
+    private void showFireEmergencyUI() {
+            textViewEmergency.setText("FIRE EMERGENCY!");
+
+            textViewInstructions.setVisibility(View.VISIBLE);
+            textViewInstructions.setText("Press and hold the button to extinguish the fire before time runs out.");
+
+            textViewOxygenCode.setVisibility(View.GONE);
+            oxygenCodeInput.setVisibility(View.GONE);
+            buttonOxygenSubmit.setVisibility(View.GONE);
+
+            buttonFire.setVisibility(View.VISIBLE);
+
+            fireButtonHeld = false;
+            fireHoldStartTime = 0;
+        }
+
+    //checks for successful completion & updates counter
+    private void updateFireEmergency() {
+        if (fireButtonHeld) {
+            long holdDuration = SystemClock.elapsedRealtime() - fireHoldStartTime;
+            long requiredDuration = GameSettings.fireHoldDuration * 1000L;
+
+            if (holdDuration >= requiredDuration) {
+                completeEmergency();
+                return;
+            }
+        }
+
+        if (gameState.emergencyTimeRemaining > 0) {
+            gameState.emergencyTimeRemaining--;
+        }
+
+        if (gameState.emergencyTimeRemaining <= 0) {
+            gameState.failEmergency("Fire was not extinguished on time!");
+        }
+    }
+
+
+    private boolean handleFireButton(MotionEvent event) {
+        if (gameState.gameOver || !gameState.emergencyActive || !EmergencyManager.FIRE.equals(gameState.emergency)) {
+            return true;
+        }
+
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                fireButtonHeld = true;
+                fireHoldStartTime = SystemClock.elapsedRealtime();
+                textViewEmergency.setText("EXTINGUISHING FIRE...");
+                return true;
+
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (fireButtonHeld) {
+                    long holdDuration = SystemClock.elapsedRealtime() - fireHoldStartTime;
+                    long requiredDuration = GameSettings.fireHoldDuration * 1000L;
+
+                    fireButtonHeld = false;
+                    fireHoldStartTime = 0;
+
+                    //Check in case game loop hasn't run yet
+                    if (holdDuration >= requiredDuration) {
+                        completeEmergency();
+                    }
+                    else {
+                        textViewEmergency.setText("FIRE EMERGENCY!");
+                    }
+                }
+                return true;
+        }
+        return true;
+    }
+
+
+    //
+    // OXYGEN EMERGENCY
+    //
+    // Start Oxygen Phase 1
+    private void startOxygenEmergency() {
+        gameState.oxygenCode = emergencyManager.generateOxygenCode();
+
+        oxygenDisplayPhase = true;
+        oxygenMemorizationPhase = false;
+        oxygenInputPhase = false;
+
+        gameState.emergencyTimeRemaining = GameSettings.oxygenCodeDisplayTime;
+
+        oxygenCodeInput.setText("");
+        updateOxygenEmergencyUI();
+    }
+
+
+    // At the end of previous phase, switch to next phase or end game
     private void updateOxygenEmergency() {
         if (gameState.emergencyTimeRemaining > 0) {
             gameState.emergencyTimeRemaining--;
         }
 
+        if (gameState.emergencyTimeRemaining > 0) {
+            return;
+        }
+
+        // Switch from phase 1 to phase 2
         if (oxygenDisplayPhase) {
-            if (gameState.emergencyTimeRemaining <= 0) {
-                oxygenDisplayPhase = false;
-                oxygenMemorizationPhase = true;
+            oxygenDisplayPhase = false;
+            oxygenMemorizationPhase = true;
+            gameState.emergencyTimeRemaining = GameSettings.oxygenMemorizationDelay;
+            updateOxygenEmergencyUI();
+        }
+        // Switch from phase 2 to phase 3
+        else if (oxygenMemorizationPhase) {
+            oxygenMemorizationPhase = false;
+            oxygenInputPhase = true;
+            gameState.emergencyTimeRemaining = GameSettings.oxygenResponseTime;
+            oxygenCodeInput.setText("");
+            updateOxygenEmergencyUI();
+        }
+        // If reached end of phase 3 -> times out & game over
+        else if (oxygenInputPhase) {
+            gameState.failEmergency("Oxygen levels depleted! You failed to enter the oxygen code in time.");
+        }
+    }
 
-                textViewOxygenCode.setVisibility(View.GONE);
-                textViewEmergency.setText("MEMORIZE THE CODE...");
+    private void updateOxygenEmergencyUI() {
+        textViewInstructions.setVisibility(View.VISIBLE);
 
-                gameState.emergencyTimeRemaining = GameSettings.oxygenMemorizationDelay;
-            }
+        if (oxygenDisplayPhase) {
+            textViewEmergency.setText("OXYGEN EMERGENCY!");
+            textViewInstructions.setText("Memorize the code shown.");
+            textViewOxygenCode.setText(gameState.oxygenCode);
+            textViewOxygenCode.setVisibility(View.VISIBLE);
+            oxygenCodeInput.setVisibility(View.GONE);
+            buttonOxygenSubmit.setVisibility(View.GONE);
         }
         else if (oxygenMemorizationPhase) {
-            if (gameState.emergencyTimeRemaining <= 0) {
-                oxygenMemorizationPhase = false;
-                oxygenInputPhase = true;
-
-                oxygenCodeInput.setText("");
-                oxygenCodeInput.setVisibility(View.VISIBLE);
-                buttonOxygenSubmit.setVisibility(View.VISIBLE);
-
-                // Start response countdown
-                gameState.emergencyTimeRemaining = GameSettings.oxygenResponseTime;
-
-                textViewEmergency.setText("ENTER OXYGEN CODE!");
-            }
+            textViewEmergency.setText("MEMORIZE THE CODE...");
+            textViewInstructions.setText("Remember the code. Prepare to enter it.");
+            textViewOxygenCode.setVisibility(View.GONE);
+            oxygenCodeInput.setVisibility(View.GONE);
+            buttonOxygenSubmit.setVisibility(View.GONE);
         }
         else if (oxygenInputPhase) {
-            if (gameState.emergencyTimeRemaining <= 0) {
-                gameState.failEmergency("Oxygen levels depleted! You failed to enter the oxygen code in time.");
-            }
+            textViewEmergency.setText("ENTER OXYGEN CODE!");
+            textViewInstructions.setText("Enter the code correctly before time runs out!");
+            textViewOxygenCode.setVisibility(View.GONE);
+            oxygenCodeInput.setVisibility(View.VISIBLE);
+            buttonOxygenSubmit.setVisibility(View.VISIBLE);
         }
     }
 
 
-    // SUBMIT OXYGEN CODE
     private void submitOxygenCode() {
         if (!gameState.emergencyActive || !oxygenInputPhase) {
             return;
@@ -512,7 +581,48 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-    // SUBMIT MATH ANSWER
+    //Reset Emergency values and UI
+    private void completeEmergency() {
+        gameState.emergencyActive = false;
+        gameState.emergency = "NONE";
+        gameState.oxygenCode = "";
+        gameState.emergencyTimeRemaining = 0;
+
+        oxygenDisplayPhase = false;
+        oxygenMemorizationPhase = false;
+        oxygenInputPhase = false;
+
+        emergencyPending = false;
+
+        fireButtonHeld = false;
+        fireHoldStartTime = 0;
+
+        emergencyRedOverlay.setVisibility(View.GONE);
+        emergencyPanel.setVisibility(View.GONE);
+
+        textViewOxygenCode.setVisibility(View.GONE);
+        oxygenCodeInput.setVisibility(View.GONE);
+        buttonOxygenSubmit.setVisibility(View.GONE);
+        buttonFire.setVisibility(View.GONE);
+        textViewInstructions.setVisibility(View.GONE);
+
+        textViewEmergency.setText("Emergency: Resolved");
+
+        // Schedule next emergency
+        emergencyDelayRemaining = emergencyManager.generateEmergencyDelay();
+    }
+
+
+    //
+    // MATH SHIELD REPAIR
+    //
+    private void showNewMathQuestion() {
+        mathQuestion.generateMath();
+        textViewMathQuestion.setText(mathQuestion.getQuestion());
+        mathAnswerInput.setText("");
+    }
+
+
     private void submitMathAnswer() {
         if (!gameState.gameRunning || gameState.gameOver) return;
 
@@ -554,128 +664,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // FIRE BUTTON INTERACTION
-    private boolean handleFireButton(MotionEvent event) {
-        if (gameState.gameOver || !gameState.emergencyActive || !EmergencyManager.FIRE.equals(gameState.emergency)) {
-            return true;
-        }
 
-        switch (event.getActionMasked()) {
-
-            case MotionEvent.ACTION_DOWN:
-                fireButtonHeld = true;
-                fireHoldStartTime = SystemClock.elapsedRealtime();
-                textViewEmergency.setText("EXTINGUISHING FIRE...");
-                return true;
-
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                if (fireButtonHeld) {
-                    long holdDuration = SystemClock.elapsedRealtime() - fireHoldStartTime;
-                    long requiredDuration = GameSettings.fireHoldDuration * 1000L;
-
-                    fireButtonHeld = false;
-                    fireHoldStartTime = 0;
-
-                    //Check in case game loop hasn't run yet
-                    if (holdDuration >= requiredDuration) {
-                        completeEmergency();
-                    }
-                    else {
-                        textViewEmergency.setText("KEEP HOLDING THE BUTTON!");
-                    }
-                }
-                return true;
-        }
-        return true;
-    }
-
-    // FIRE EMERGENCY TIMER
-    private void updateFireEmergency() {
-        if (fireButtonHeld) {
-            long holdDuration = SystemClock.elapsedRealtime() - fireHoldStartTime;
-            long requiredDuration = GameSettings.fireHoldDuration * 1000L;
-
-            // Resolve immediately after the required hold duration
-            if (holdDuration >= requiredDuration) {
-                completeEmergency();
-                return;
-            }
-        }
-
-        // Decrease deadline if emergency is still active
-        if (gameState.emergencyTimeRemaining > 0) {
-            gameState.emergencyTimeRemaining--;
-        }
-
-        if (gameState.emergencyTimeRemaining <= 0) {
-            gameState.failEmergency("Fire was not extinguished on time!");
-        }
-    }
-
-
-    // COMPLETE EMERGENCY
-    private void completeEmergency() {
-        gameState.emergencyActive = false;
-        gameState.emergency = "NONE";
-        gameState.oxygenCode = "";
-        gameState.emergencyTimeRemaining = 0;
-
-        oxygenDisplayPhase = false;
-        oxygenMemorizationPhase = false;
-        oxygenInputPhase = false;
-
-        emergencyPending = false;
-
-        fireButtonHeld = false;
-        fireHoldStartTime = 0;
-
-        emergencyRedOverlay.setVisibility(View.GONE);
-        emergencyPanel.setVisibility(View.GONE);
-
-        textViewOxygenCode.setVisibility(View.GONE);
-        oxygenCodeInput.setVisibility(View.GONE);
-        buttonOxygenSubmit.setVisibility(View.GONE);
-        buttonFire.setVisibility(View.GONE);
-
-        textViewEmergency.setText("Emergency: Resolved");
-
-        // Schedule next emergency
-        emergencyDelayRemaining = emergencyManager.generateEmergencyDelay();
-    }
-
-    private void showNewMathQuestion() {
-        mathQuestion.generateMath();
-        textViewMathQuestion.setText(mathQuestion.getQuestion());
-        mathAnswerInput.setText("");
-    }
-
-
-    private void updateAlienAttacks() {
-        if (gameState.gameOver || !gameState.gameRunning) return;
-
-        gameState.aliens = shipState.getAlienCount();
-        if (gameState.aliens <= 0) {
-            alienAttackTimer = 0;
-            return;
-        }
-
-        alienAttackTimer++;
-
-        if (alienAttackTimer >= GameSettings.alienAttackInterval) {
-            // Each active alien contributes damage
-            int damage = gameState.aliens * GameSettings.alienShieldDamage;
-            gameState.decreaseShield(damage);
-            alienAttackTimer = 0;
-
-            gameState.checkGameOver();
-        }
-    }
-
-
-    // UPDATE GLOBAL DISPLAY
+    //
+    // GLOBAL UI UPDATES
+    //
     private void updateGameDisplay() {
-
         // Destination timer
         int minutes = gameState.timeRemaining / 60;
         int seconds = gameState.timeRemaining % 60;
@@ -693,27 +686,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-    private void checkGameStatus() {
-        if (gameState.checkGameOver()) {
-            showGameOver();
-        }
-        else if (gameState.destinationReached) {
-            textViewEmergency.setText("DESTINATION REACHED!");
-            stopGameLoop();
-
-            buttonDefenseGame.setEnabled(false);
-            buttonFuelGame.setEnabled(false);
-            buttonFire.setEnabled(false);
-            buttonOxygenSubmit.setEnabled(false);
-            buttonMathSubmit.setEnabled(false);
-        }
-    }
-
+    //
+    // GAME TERMINATION
+    //
     private void showGameOver() {
-        if (gameEndLaunched) return;
+        if (gameEndLaunched)
+            return;
 
         gameEndLaunched = true;
-        stopGameLoop();
+        stopGameLoop(); //repeated for safety
 
         // Disable hub buttons
         buttonDefenseGame.setEnabled(false);
@@ -726,10 +707,8 @@ public class MainActivity extends AppCompatActivity {
 
         // Hide emergency UI
         emergencyRedOverlay.setVisibility(View.GONE);
-
         mathPanel.setVisibility(View.GONE);
         emergencyPanel.setVisibility(View.GONE);
-
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
         buttonOxygenSubmit.setVisibility(View.GONE);
@@ -739,10 +718,6 @@ public class MainActivity extends AppCompatActivity {
 
         //Determine Win or Loss with reason
         boolean won = gameState.destinationReached && !gameState.gameOver;
-        if (!won) {
-            gameState.endGame();
-        }
-
         String reason;
         if(won) {
             reason = "Destination successfully reached!";
@@ -761,13 +736,5 @@ public class MainActivity extends AppCompatActivity {
 
         startActivity(intent);
         finish();
-    }
-
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-
-        stopGameLoop();
     }
 }
