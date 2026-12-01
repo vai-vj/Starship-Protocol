@@ -63,6 +63,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean oxygenInputPhase = false;
     private long fireHoldStartTime = 0;
     private boolean fireButtonHeld = false;
+    private boolean gameEndLaunched = false;
 
 
     @Override
@@ -169,6 +170,11 @@ public class MainActivity extends AppCompatActivity {
             }
 
             updateDestinationTimer();
+            if (gameState.destinationReached) {
+                stopGameLoop();
+                showGameOver();
+                return;
+            }
             updateFuel(); //decrease fuel
             updateAlienAttacks();
             updateEmergencies();
@@ -206,9 +212,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 
-        if (!gameLoopRunning && gameState != null
-                && gameState.gameRunning) {
+        if (gameState == null)
+            return;
 
+        gameState.checkGameOver();
+
+        if (gameState.gameOver || gameState.destinationReached) {
+            showGameOver();
+        }
+        else if (!gameLoopRunning && gameState.gameRunning) {
             gameLoopRunning = true;
             handler.postDelayed(gameLoop, 1000);
         }
@@ -364,7 +376,7 @@ public class MainActivity extends AppCompatActivity {
         else if (oxygenInputPhase) {
             // Player ran out of time
             if (gameState.emergencyTimeRemaining <= 0) {
-                gameState.failEmergency();
+                gameState.failEmergency("Oxygen levels depleted! You failed to enter the code in time.");
             }
         }
     }
@@ -382,8 +394,8 @@ public class MainActivity extends AppCompatActivity {
             completeEmergency();
         }
         else {
-            // Incorrect code causes emergency failure
-            gameState.failEmergency();
+            // Incorrect code
+            gameState.failEmergency("Oxygen emergency failed! An incorrect code was entered.");
         }
     }
 
@@ -468,11 +480,8 @@ public class MainActivity extends AppCompatActivity {
 
     // FIRE EMERGENCY TIMER
     private void updateFireEmergency() {
-
         if (fireButtonHeld) {
-
             long holdDuration = SystemClock.elapsedRealtime() - fireHoldStartTime;
-
             long requiredDuration = GameSettings.fireHoldDuration * 1000L;
 
             // Resolve immediately after the required hold duration
@@ -488,7 +497,7 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (gameState.emergencyTimeRemaining <= 0) {
-            gameState.failEmergency();
+            gameState.failEmergency("Fire was not extinguished on time!");
         }
     }
 
@@ -589,8 +598,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showGameOver() {
+        if (gameEndLaunched) return;
 
-        gameState.endGame();
+        gameEndLaunched = true;
         stopGameLoop();
 
         // Disable hub buttons
@@ -615,6 +625,30 @@ public class MainActivity extends AppCompatActivity {
 
         textViewEmergency.setText("GAME OVER!");
 
+        //Determine Win or Loss with reason
+        boolean won = gameState.destinationReached && !gameState.gameOver;
+        if (!won) {
+            gameState.endGame();
+        }
+
+        String reason;
+        if(won) {
+            reason = "Destination successfully reached!";
+        }
+        else {
+            reason = gameState.gameOverReason;
+        }
+
+        Intent intent = new Intent(MainActivity.this, GameEndActivity.class);
+        intent.putExtra("WON", won);
+        intent.putExtra("END_REASON", reason);
+        //restart settings
+        intent.putExtra("FINAL_SHIELD", gameState.shield);
+        intent.putExtra("FINAL_FUEL", gameState.fuel);
+        intent.putExtra("FINAL_ALIENS", gameState.aliens);
+
+        startActivity(intent);
+        finish();
     }
 
 

@@ -37,6 +37,7 @@ public class GameState {
     public boolean destinationReached = false;
     public boolean gameOver = false;
     public boolean emergencyActive = false; //prevent multiple emergencies to occur simultaneously
+    public String gameOverReason = "";
 
 
     //RESOURCE FUNCTIONS (synchronized across activities)
@@ -64,7 +65,17 @@ public class GameState {
     public synchronized boolean checkGameOver() {
         if (gameOver) return true;
 
-        if (shield <= 0 || fuel <= 0 || emergencyFailed) {
+        if (emergencyFailed) {
+            gameOver = true;
+            gameRunning = false;
+        }
+        else if (fuel <= 0) {
+            gameOverReason = "Your spaceship ran out of fuel!";
+            gameOver = true;
+            gameRunning = false;
+        }
+        else if (shield <= 0) {
+            gameOverReason = "Your spaceship's shield was completely destroyed!";
             gameOver = true;
             gameRunning = false;
         }
@@ -72,8 +83,9 @@ public class GameState {
         return gameOver;
     }
 
-    public synchronized void failEmergency() {
+    public synchronized void failEmergency(String reason) {
         emergencyFailed = true;
+        gameOverReason = reason;
         gameOver = true;
         gameRunning = false;
     }
@@ -106,6 +118,8 @@ public class GameState {
         gameRunning = true;
         destinationReached = false;
         gameOver = false;
+
+        gameOverReason = "";
     }
 
 }

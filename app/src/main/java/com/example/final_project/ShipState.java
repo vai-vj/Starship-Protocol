@@ -51,4 +51,8 @@ public final class ShipState {
             lastSpawnMs += add * alienSpawnRateMs;
         }
     }
+
+    public void reset() {
+        alienCount = 0;
+    }
 }
