@@ -40,12 +40,13 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
 
     private float shipX;
     private float shipY;
+    private static final float SHIP_SPEED = 2.5f;
+
+    private static final float NEUTRAL_TILT_X = 5f;
 
     private static final float SHIP_RADIUS = 80f;
     private static final float ASTEROID_RADIUS = 50f;
     private static final float FUEL_RADIUS = 45f;
-
-    private static final float SHIP_SPEED = 2f;
 
     private ArrayList<Asteroid> asteroids;
     private ArrayList<FuelPickup> fuelPickups;
@@ -125,7 +126,7 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
             spawnAsteroid();
         }
 
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 1; i++) {
             spawnFuel();
         }
 
@@ -183,6 +184,7 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
             }
 
             asteroid.y += asteroid.speedY;
+            asteroid.x += asteroid.speedX;
             asteroid.rotation += asteroid.rotationSpeed;
 
             if (asteroid.y > getHeight() + 100) {
@@ -390,20 +392,34 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
 
     @Override
     public void onSensorChanged(SensorEvent event) {
-        if (!gameState.gameRunning || gameState.gameOver) return;
 
-        float tiltX = Math.max(-5f, Math.min(event.values[0], 5f));
-        float tiltY = Math.max(-5f, Math.min(event.values[1], 5f));
-
-        if (Math.abs(tiltY) > 1.5f) {
-            shipX += tiltY * SHIP_SPEED;
+        if (!gameState.gameRunning || gameState.gameOver) {
+            return;
         }
 
-        if (Math.abs(tiltX) > 1.5f) {
-            shipY += tiltX * SHIP_SPEED;
+        float tiltX = event.values[0];
+        float tiltY = event.values[1];
+
+        float horizontalInput = Math.max(-8f, Math.min(tiltY, 8f));
+
+        float verticalInput = Math.max(-8f, Math.min(tiltX - NEUTRAL_TILT_X, 8f));
+
+        if (Math.abs(horizontalInput) < 0.6f) {
+            horizontalInput = 0f;
         }
 
-        shipRotation = tiltY * 4f;
+        if (Math.abs(verticalInput) < 0.6f) {
+            verticalInput = 0f;
+        }
+
+        shipX += horizontalInput * SHIP_SPEED;
+        shipY += verticalInput * SHIP_SPEED;
+
+        shipRotation = horizontalInput * 4f;
+
+        shipRotation = Math.max(-25f, Math.min(shipRotation, 25f));
+
+        keepShipOnScreen();
     }
 
     @Override
