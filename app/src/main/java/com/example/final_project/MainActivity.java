@@ -16,6 +16,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -45,6 +46,8 @@ public class MainActivity extends AppCompatActivity {
     private EditText oxygenCodeInput;
     private Button buttonOxygenSubmit;
     private Button buttonFire;
+    private ProgressBar fireProgressBar;
+    private View fireProgressContainer;
 
     private TextView textViewMathQuestion;
     private EditText mathAnswerInput;
@@ -116,6 +119,11 @@ public class MainActivity extends AppCompatActivity {
         buttonDefenseGame = findViewById(R.id.buttonDefenseGame);
         buttonFuelGame = findViewById(R.id.buttonFuelGame);
         buttonMathRepair = findViewById(R.id.buttonMathRepair);
+        fireProgressContainer = findViewById(R.id.fireProgressContainer);
+        fireProgressBar = findViewById(R.id.fireProgressBar);
+
+        fireProgressBar.setMax(GameSettings.fireHoldDuration * 1000);
+        fireProgressBar.setProgress(0);
 
         // Button OnClick Listeners
         buttonOxygenSubmit.setOnClickListener(v -> submitOxygenCode());
@@ -172,6 +180,8 @@ public class MainActivity extends AppCompatActivity {
         buttonOxygenSubmit.setVisibility(View.GONE);
         buttonFire.setVisibility(View.GONE);
         textViewInstructions.setVisibility(View.GONE);
+        fireProgressContainer.setVisibility(View.GONE);
+        fireProgressBar.setProgress(0);
 
         textViewEmergency.setText("Emergency: None");
     }
@@ -204,6 +214,17 @@ public class MainActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         hubVisible = false;
+
+        handler.removeCallbacks(fireProgressRunnable);
+
+        if (fireButtonHeld) {
+            fireButtonHeld = false;
+            fireHoldStartTime = 0;
+
+            if (fireProgressBar != null) {
+                fireProgressBar.setProgress(0);
+            }
+        }
     }
 
 
@@ -387,6 +408,7 @@ public class MainActivity extends AppCompatActivity {
 
         emergencyRedOverlay.setVisibility(View.VISIBLE);
         emergencyPanel.setVisibility(View.VISIBLE);
+        fireProgressContainer.setVisibility(View.GONE);
 
         if (EmergencyManager.FIRE.equals(gameState.emergency)) {
             showFireEmergencyUI();
@@ -416,6 +438,32 @@ public class MainActivity extends AppCompatActivity {
     //
     // FIRE EMERGENCY
     //
+    private final Runnable fireProgressRunnable = new Runnable() {
+        @Override
+        public void run() {
+
+            if (!fireButtonHeld || !gameState.emergencyActive ||
+                    !EmergencyManager.FIRE.equals(gameState.emergency)) {
+                return;
+            }
+
+            long holdDuration = SystemClock.elapsedRealtime() - fireHoldStartTime;
+            long requiredDuration = GameSettings.fireHoldDuration * 1000L;
+
+            int progress = (int) Math.min(holdDuration, requiredDuration);
+
+            fireProgressBar.setProgress(progress);
+
+            if (holdDuration >= requiredDuration) {
+                completeEmergency();
+                return;
+            }
+
+            handler.postDelayed(this, 16);
+        }
+    };
+
+
     private void showFireEmergencyUI() {
             textViewEmergency.setText("FIRE EMERGENCY!");
 
@@ -425,6 +473,9 @@ public class MainActivity extends AppCompatActivity {
             textViewOxygenCode.setVisibility(View.GONE);
             oxygenCodeInput.setVisibility(View.GONE);
             buttonOxygenSubmit.setVisibility(View.GONE);
+
+            fireProgressContainer.setVisibility(View.VISIBLE);
+            fireProgressBar.setProgress(0);
 
             buttonFire.setVisibility(View.VISIBLE);
 
@@ -463,7 +514,9 @@ public class MainActivity extends AppCompatActivity {
             case MotionEvent.ACTION_DOWN:
                 fireButtonHeld = true;
                 fireHoldStartTime = SystemClock.elapsedRealtime();
+                fireProgressBar.setProgress(0);
                 textViewEmergency.setText("EXTINGUISHING FIRE...");
+                handler.post(fireProgressRunnable);
                 return true;
 
             case MotionEvent.ACTION_UP:
@@ -475,12 +528,15 @@ public class MainActivity extends AppCompatActivity {
                     fireButtonHeld = false;
                     fireHoldStartTime = 0;
 
+                    handler.removeCallbacks(fireProgressRunnable);
+
                     //Check in case game loop hasn't run yet
                     if (holdDuration >= requiredDuration) {
                         completeEmergency();
                     }
                     else {
                         textViewEmergency.setText("FIRE EMERGENCY!");
+                        fireProgressBar.setProgress(0);
                     }
                 }
                 return true;
@@ -597,6 +653,11 @@ public class MainActivity extends AppCompatActivity {
 
         fireButtonHeld = false;
         fireHoldStartTime = 0;
+        handler.removeCallbacks(fireProgressRunnable);
+        fireButtonHeld = false;
+        fireHoldStartTime = 0;
+        fireProgressBar.setProgress(0);
+        fireProgressContainer.setVisibility(View.GONE);
 
         emergencyRedOverlay.setVisibility(View.GONE);
         emergencyPanel.setVisibility(View.GONE);
@@ -714,6 +775,8 @@ public class MainActivity extends AppCompatActivity {
         oxygenCodeInput.setVisibility(View.GONE);
         buttonOxygenSubmit.setVisibility(View.GONE);
         buttonFire.setVisibility(View.GONE);
+        handler.removeCallbacks(fireProgressRunnable);
+        fireProgressContainer.setVisibility(View.GONE);
 
         textViewEmergency.setText("GAME OVER!");
 
