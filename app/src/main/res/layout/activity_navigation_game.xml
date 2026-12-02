@@ -6,6 +6,13 @@
     android:layout_height="match_parent"
     android:orientation="horizontal">
 
+    <com.example.final_project.HudView
+        android:id="@+id/hudView"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp" />
+
+    <!--
     <LinearLayout
         android:id="@+id/hudPanel"
         android:layout_width="0dp"
@@ -85,11 +92,10 @@
             android:src="@drawable/back_button" />
 
     </LinearLayout>
-
+    -->
     <com.example.final_project.NavigationGameView
         android:id="@+id/gameView"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="5"/>
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
 </LinearLayout>

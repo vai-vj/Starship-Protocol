@@ -23,9 +23,9 @@ public class HudView extends View {
 
     // ---- (Photoshop pixels: left, top, right, bottom) ----
     // The fill can hide under the bar PNG, so it doesn't need to be exact.
-    private static final RectF TIME_BAR   = new RectF(325, 140, 983, 180);
-    private static final RectF FUEL_BAR = new RectF(325, 390, 983, 450);
-    private static final RectF SHIELD_BAR   = new RectF(325, 650, 983, 700);
+    private static final RectF TIME_BAR   = new RectF(325, 140, 1010, 180);
+    private static final RectF FUEL_BAR = new RectF(325, 390, 1010, 450);
+    private static final RectF SHIELD_BAR   = new RectF(325, 650, 1010, 700);
 
     private static final float TEXT_SIZE = 66f;        // in Photoshop pixels
     private static final float TEXT_GAP = 50f;         // space between text baseline and top of bar
