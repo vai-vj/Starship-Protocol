@@ -1,101 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="horizontal">
+    android:layout_height="match_parent">
 
-    <com.example.final_project.HudView
-        android:id="@+id/hudView"
-        android:layout_width="225dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp" />
-
-    <!--
-    <LinearLayout
-        android:id="@+id/hudPanel"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:background="#1B1E2B"
-        android:orientation="vertical"
-        android:padding="12dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Shield"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:textSize="16sp"/>
-
-        <ProgressBar
-            android:id="@+id/shieldBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="12dp"
-            android:max="100"
-            android:progress="100"
-            android:progressTint="#3399FF"/>
-
-        <TextView
-            android:id="@+id/txtShieldPercent"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="100%"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"/>
-
-        <Space
-            android:layout_width="wrap_content"
-            android:layout_height="32dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Fuel"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:textSize="16sp"/>
-
-        <ProgressBar
-            android:id="@+id/fuelBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="12dp"
-            android:max="100"
-            android:progress="50"
-            android:progressTint="#FFB300"/>
-
-        <TextView
-            android:id="@+id/txtFuelPercent"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="50%"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"/>
-
-        <Space
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_weight="1"/>
-
-        <ImageButton
-            android:id="@+id/btnBack"
-            android:layout_width="34dp"
-            android:layout_height="30dp"
-            android:layout_gravity="center_horizontal"
-            android:background="@android:color/transparent"
-            android:contentDescription="Back"
-            android:scaleType="fitCenter"
-            android:src="@drawable/back_button" />
-
-    </LinearLayout>
-    -->
+    <!-- Navigation minigame -->
     <com.example.final_project.NavigationGameView
         android:id="@+id/gameView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-</LinearLayout>
+    <!-- HUD overlay -->
+    <com.example.final_project.HudView
+        android:id="@+id/hudView"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="8dp"
+        android:layout_marginTop="8dp" />
+
+</FrameLayout>
