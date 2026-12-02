@@ -30,15 +30,11 @@ public class MainActivity extends AppCompatActivity {
     private ShipState shipState;
     private int alienAttackTimer = 0;
 
-
     private View emergencyPanel;
     private View mathPanel;
     private View emergencyRedOverlay;
 
     private TextView textViewTimer;
-    private TextView textViewShield;
-    private TextView textViewFuel;
-    private TextView textViewAliens;
     private TextView textViewEmergency;
 
     private TextView textViewInstructions;
@@ -59,6 +55,8 @@ public class MainActivity extends AppCompatActivity {
     private Button buttonFuelGame;
     private Button buttonMathRepair;
 
+    private HudView hudView;
+
     // Game loop
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean hubRunning = false;
@@ -74,7 +72,6 @@ public class MainActivity extends AppCompatActivity {
     private boolean fireButtonHeld = false;
     private boolean hubVisible = false;
     private boolean gameEndLaunched = false;
-
     //
     // ACTIVITY LIFECYCLE & INITIALIZATION //
     //
@@ -102,9 +99,6 @@ public class MainActivity extends AppCompatActivity {
         mathPanel = findViewById(R.id.mathPanel);
         emergencyRedOverlay = findViewById(R.id.emergencyRedOverlay);
         textViewTimer = findViewById(R.id.textViewTimer);
-        textViewShield = findViewById(R.id.textViewShield);
-        textViewFuel = findViewById(R.id.textViewFuel);
-        textViewAliens = findViewById(R.id.textViewAliens);
         textViewEmergency = findViewById(R.id.textViewEmergency);
         textViewInstructions = findViewById(R.id.textViewInstructions);
         textViewOxygenCode = findViewById(R.id.textViewOxygenCode);
@@ -124,6 +118,13 @@ public class MainActivity extends AppCompatActivity {
 
         fireProgressBar.setMax(GameSettings.fireHoldDuration * 1000);
         fireProgressBar.setProgress(0);
+
+        hudView = findViewById(R.id.hudView);
+
+        int planetRes = R.drawable.hard;
+        if ("easy".equals(GameSettings.difficulty)) planetRes = R.drawable.easy;
+        else if ("normal".equals(GameSettings.difficulty)) planetRes = R.drawable.medium;
+        hudView.setPlanetResource(planetRes);
 
         // Button OnClick Listeners
         buttonOxygenSubmit.setOnClickListener(v -> submitOxygenCode());
@@ -731,6 +732,7 @@ public class MainActivity extends AppCompatActivity {
     // GLOBAL UI UPDATES
     //
     private void updateGameDisplay() {
+        /* OLD STATS HUD
         // Destination timer
         int minutes = gameState.timeRemaining / 60;
         int seconds = gameState.timeRemaining % 60;
@@ -745,6 +747,10 @@ public class MainActivity extends AppCompatActivity {
 
         // Aliens
         textViewAliens.setText("Aliens: " + gameState.aliens);
+        */
+        //Visual Progress Bar Creation
+        hudView.setStats(gameState.shield, gameState.fuel, gameState.aliens,
+                gameState.timeRemaining, GameSettings.destinationTime);
     }
 
 

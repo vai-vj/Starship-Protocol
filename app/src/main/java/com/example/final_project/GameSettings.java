@@ -36,6 +36,8 @@ public class GameSettings {
     public static int alienSpawnRateMs = 10000;
     public static int alienCap = 15;
 
+    // Difficulty so that other activities know what planet to draw
+    public static String difficulty = "";
 
     // ==============================
     // DIFFICULTY PRESETS
@@ -59,6 +61,8 @@ public class GameSettings {
         asteroidShieldDamage = 5;
         alienShieldDamage = 2;
         alienAttackInterval = 12;
+
+        difficulty = "easy";
     }
 
     public static void setNormal() {
@@ -79,6 +83,8 @@ public class GameSettings {
         asteroidShieldDamage = 10;
         alienShieldDamage = 4;
         alienAttackInterval = 10;
+
+        difficulty = "normal";
     }
 
     public static void setHard() {
@@ -99,5 +105,7 @@ public class GameSettings {
         asteroidShieldDamage = 15;
         alienShieldDamage = 5;
         alienAttackInterval = 9;
+
+        difficulty = "hard";
     }
 }

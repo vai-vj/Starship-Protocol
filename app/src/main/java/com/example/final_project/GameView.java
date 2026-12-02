@@ -69,6 +69,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private float lastTouchX, lastTouchY;
     private float hudLockProgress = 0f;
 
+    private HudView hudView;
+
     private static class Alien {
         float centerX, centerY, ampX, ampY, phX, phY, speedX, speedY;
         float x, y;
@@ -350,7 +352,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 hudLockProgress > 0 ? lockedReticlePaint : reticlePaint);
 
         //debug text to see number of aliens on screen. Possibly useful for the users to see
-        c.drawText("Aliens: " + ShipState.get().getAlienCount(), 30, 60, hudPaint);
+        //c.drawText("Aliens: " + ShipState.get().getAlienCount(), 30, 60, hudPaint);
 
         //progress bar for locking onto the aliens. Move this or similar to the actual cockpit UI later
         float barW = w * 0.25f, barH = 30f, bx = w - barW - 30, by = 30;

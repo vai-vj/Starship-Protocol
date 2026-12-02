@@ -21,6 +21,15 @@
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <!-- TOP LEFT: SHIP STATUS CARD -->
+
+    <com.example.final_project.HudView
+        android:id="@+id/hudView"
+        android:layout_width="225dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+<!--
     <androidx.cardview.widget.CardView
         android:id="@+id/shipStatusCard"
         android:layout_width="wrap_content"
@@ -66,7 +75,7 @@
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>
-
+    -->
     <!-- TOP RIGHT: DESTINATION & EMERGENCY STATUS -->
     <androidx.cardview.widget.CardView
         android:id="@+id/destinationCard"
@@ -148,9 +157,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="EMERGENCY"
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="26dp"
                 android:textColor="#FF5555"
-                android:textStyle="bold"
-                android:textSize="22sp"/>
+                />
 
             <TextView
                 android:id="@+id/textViewInstructions"
@@ -160,7 +171,9 @@
                 android:text="Hold to Extinguish Fire"
                 android:textAlignment="center"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp"
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="22dp"
                 android:visibility="gone"/>
 
             <TextView
@@ -171,7 +184,9 @@
                 android:text="[Oxygen Code]"
                 android:textAlignment="center"
                 android:textColor="#FFFFFF"
-                android:textSize="26sp"
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="30dp"
                 android:textStyle="bold"
                 android:visibility="gone"/>
 
@@ -185,7 +200,9 @@
                 android:textAlignment="center"
                 android:textColor="#FFFFFF"
                 android:textColorHint="#BBBBBB"
-                android:textSize="18sp"
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="22dp"
                 android:visibility="gone"/>
 
             <Button
@@ -194,6 +211,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="Submit Code"
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="22dp"
                 android:visibility="gone"/>
 
 
@@ -269,8 +289,9 @@
                     android:layout_weight="1"
                     android:text="SHIELD REPAIR"
                     android:textColor="#FFFFFF"
-                    android:textStyle="bold"
-                    android:textSize="20sp"/>
+                    android:fontFamily="@font/cute_pixel"
+                    android:letterSpacing="0.05"
+                    android:textSize="26dp"/>
 
                 <Button
                     android:id="@+id/buttonCloseMath"
@@ -278,7 +299,9 @@
                     android:layout_height="wrap_content"
                     android:minWidth="0dp"
                     android:text="X"
-                    android:textSize="14sp"/>
+                    android:fontFamily="@font/cute_pixel"
+                    android:letterSpacing="0.05"
+                    android:textSize="18dp"/>
 
             </LinearLayout>
 
@@ -289,7 +312,9 @@
                 android:layout_marginTop="20dp"
                 android:text="[Math Question]"
                 android:textColor="#FFFFFF"
-                android:textSize="22sp"/>
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="26dp"/>
 
             <EditText
                 android:id="@+id/mathAnswerInput"
@@ -301,14 +326,19 @@
                 android:textAlignment="center"
                 android:textColor="#FFFFFF"
                 android:textColorHint="#BBBBBB"
-                android:textSize="18sp"/>
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="22dp"/>
 
             <Button
                 android:id="@+id/buttonSubmitMath"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Submit Answer"/>
+                android:text="Submit Answer"
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="22dp"/>
 
             <TextView
                 android:id="@+id/textViewMathFeedback"
@@ -316,8 +346,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text=""
-                android:textSize="16sp"
-                android:textStyle="bold"
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="20dp"
                 android:textColor="#FFFFFF"/>
 
         </LinearLayout>
