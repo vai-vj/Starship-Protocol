@@ -1,0 +1,124 @@
+package com.example.final_project;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.widget.ImageButton;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class MainTitleActivity extends AppCompatActivity {
+
+    private ImageButton btnEasy;
+    private ImageButton btnMedium;
+    private ImageButton btnHard;
+
+    private ImageButton btnSound;
+    private ImageButton btnHaptic;
+
+    private boolean soundEnabled = true;
+    private boolean hapticEnabled = true;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        EdgeToEdge.enable(this);
+
+        setContentView(R.layout.activity_main_title);
+
+        ViewCompat.setOnApplyWindowInsetsListener(
+                findViewById(R.id.main),
+                (v, insets) -> {
+                    Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+
+                    v.setPadding(
+                            systemBars.left,
+                            systemBars.top,
+                            systemBars.right,
+                            systemBars.bottom
+                    );
+
+                    return insets;
+                });
+
+        btnEasy = findViewById(R.id.btnEasy);
+        btnMedium = findViewById(R.id.btnMedium);
+        btnHard = findViewById(R.id.btnHard);
+
+        btnEasy.setOnClickListener(v -> startEasyGame());
+        btnMedium.setOnClickListener(v -> startMediumGame());
+        btnHard.setOnClickListener(v -> startHardGame());
+
+        btnSound = findViewById(R.id.btnSound);
+        btnHaptic = findViewById(R.id.btnHaptic);
+
+        btnSound.setImageResource(R.drawable.ic_sound_on);
+        btnHaptic.setImageResource(R.drawable.ic_haptic_on);
+
+        btnSound.setOnClickListener(v -> {
+            soundEnabled = !soundEnabled;
+
+            if (soundEnabled) {
+                btnSound.setImageResource(R.drawable.ic_sound_on);
+            } else {
+                btnSound.setImageResource(R.drawable.ic_sound_off);
+            }
+        });
+
+        btnHaptic.setOnClickListener(v -> {
+            hapticEnabled = !hapticEnabled;
+
+            if (hapticEnabled) {
+                btnHaptic.setImageResource(R.drawable.ic_haptic_on);
+            } else {
+                btnHaptic.setImageResource(R.drawable.ic_haptic_off);
+            }
+        });
+    }
+
+    private void startEasyGame() {
+
+        GameSettings.setEasy();
+
+        GameState.getInstance().resetGame();
+        ShipState.get().reset();
+
+        Intent intent = new Intent(MainTitleActivity.this, MainActivity.class);
+
+        startActivity(intent);
+
+        finish();
+    }
+
+    private void startMediumGame() {
+
+        GameSettings.setNormal();
+
+        GameState.getInstance().resetGame();
+        ShipState.get().reset();
+
+        Intent intent = new Intent(MainTitleActivity.this, MainActivity.class);
+
+        startActivity(intent);
+
+        finish();
+    }
+
+    private void startHardGame() {
+
+        GameSettings.setHard();
+
+        GameState.getInstance().resetGame();
+        ShipState.get().reset();
+
+        Intent intent = new Intent(MainTitleActivity.this, MainActivity.class);
+
+        startActivity(intent);
+
+        finish();
+    }
+}

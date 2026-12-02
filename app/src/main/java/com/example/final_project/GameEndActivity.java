@@ -65,7 +65,7 @@ public class GameEndActivity extends AppCompatActivity {
             // Currently returns to MainActivity --> CHANGE TO MAIN MENU!!!
             //############################################################
             // vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-            Intent restartIntent = new Intent(GameEndActivity.this, MainActivity.class);
+            Intent restartIntent = new Intent(GameEndActivity.this, MainTitleActivity.class);
 
             restartIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
