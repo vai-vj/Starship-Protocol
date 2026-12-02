@@ -340,7 +340,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-
     // Starts the (first) timer for each corresponding emergency
     private void startEmergency() {
         gameState.emergency = emergencyManager.generateEmergency();

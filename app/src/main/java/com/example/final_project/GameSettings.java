@@ -32,6 +32,10 @@ public class GameSettings {
     public static int alienShieldDamage = 1;
     public static int alienAttackInterval = 10;
 
+    // Alien Spawning
+    public static int alienSpawnRateMs = 13000;
+    public static int alienCap = 15;
+
 
     // ==============================
     // DIFFICULTY PRESETS
@@ -41,7 +45,7 @@ public class GameSettings {
         destinationTime = 360;
 
         fuelDecreaseInterval = 8;
-        fuelDecreaseAmount = 1;
+        fuelDecreaseAmount = 3;
 
         minEmergencyDelay = 30;
         maxEmergencyDelay = 60;
@@ -54,13 +58,14 @@ public class GameSettings {
 
         asteroidShieldDamage = 5;
         alienShieldDamage = 3;
+        alienAttackInterval = 12;
     }
 
     public static void setNormal() {
         destinationTime = 300;
 
-        fuelDecreaseInterval = 5;
-        fuelDecreaseAmount = 3;
+        fuelDecreaseInterval = 6;
+        fuelDecreaseAmount = 5;
 
         minEmergencyDelay = 15;
         maxEmergencyDelay = 45;
@@ -73,13 +78,14 @@ public class GameSettings {
 
         asteroidShieldDamage = 10;
         alienShieldDamage = 5;
+        alienAttackInterval = 10;
     }
 
     public static void setHard() {
         destinationTime = 240;
 
-        fuelDecreaseInterval = 3;
-        fuelDecreaseAmount = 2;
+        fuelDecreaseInterval = 4;
+        fuelDecreaseAmount = 5;
 
         minEmergencyDelay = 10;
         maxEmergencyDelay = 30;
@@ -91,6 +97,7 @@ public class GameSettings {
         fireResponseTime = 15;
 
         asteroidShieldDamage = 15;
-        alienShieldDamage = 10;
+        alienShieldDamage = 8;
+        alienAttackInterval = 10;
     }
 }

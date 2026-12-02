@@ -17,16 +17,10 @@ public final class ShipState {
     // (easy)   With 20s spawn rate, it takes 5 minutes to reach the cap.
     // (medium) With 16s spawn rate, it takes 4 minutes to reach the cap.
     // (hard)   With 12s spawn rate, it takes 3 minutes to reach the cap.
-    private long alienSpawnRateMs = 12000;
-    private int alienCap = 15;
+    private long alienSpawnRateMs = GameSettings.alienSpawnRateMs;
+    private int alienCap = GameSettings.alienCap;
     private int alienCount = 0;
     private long lastSpawnMs = SystemClock.elapsedRealtime();
-
-    public synchronized void setDifficulty(long spawnRateMs, int cap) {
-        tick();
-        alienSpawnRateMs = spawnRateMs;
-        alienCap = cap;
-    }
 
     public synchronized int getAlienCount() {
         tick();
