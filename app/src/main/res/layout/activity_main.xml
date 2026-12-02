@@ -100,6 +100,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Destination: 05:00"
+                android:visibility="gone"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"/>
 
@@ -242,7 +243,8 @@
                     android:layout_gravity="center"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:text="HOLD"
+                    android:text=""
+                    android:backgroundTint="#FF0000"
                     android:textSize="14sp"/>
 
             </FrameLayout>

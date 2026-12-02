@@ -43,12 +43,15 @@ public class HudView extends View {
     private final Paint textPaint = new Paint();
     private final Paint debugPaint = new Paint();
     private final RectF tmp = new RectF();
+    private final Paint backgroundPaint = new Paint();
 
     public HudView(Context context) { this(context, null); }
     public HudView(Context context, AttributeSet attrs) { this(context, attrs, 0); }
 
     public HudView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
+        backgroundPaint.setColor(Color.argb(200, 15, 20, 35));
+        backgroundPaint.setStyle(Paint.Style.FILL);
 
         bitmapPaint.setFilterBitmap(false);            // crisp pixel art
         BitmapFactory.Options opts = new BitmapFactory.Options();
@@ -104,7 +107,8 @@ public class HudView extends View {
         canvas.save();
         canvas.translate(offX, offY);
         canvas.scale(scale, scale);       // from here on, coordinates are Photoshop pixels
-
+        // Background container behind all HUD components
+        canvas.drawRect(0, 0, 1149, 1500, backgroundPaint);
         // fills
         drawFill(canvas, SHIELD_BAR, shield / 100f, shieldPaint);
         drawFill(canvas, FUEL_BAR, fuel / 100f, fuelPaint);

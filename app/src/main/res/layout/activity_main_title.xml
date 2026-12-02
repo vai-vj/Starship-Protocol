@@ -20,7 +20,7 @@
         android:layout_height="match_parent"
         android:scaleType="fitCenter"
         android:layout_marginTop="-8dp"
-        android:src="@drawable/main_menu_widescreen" />
+        android:src="@drawable/main_menu" />
 
     <!-- Title -->
     <LinearLayout
