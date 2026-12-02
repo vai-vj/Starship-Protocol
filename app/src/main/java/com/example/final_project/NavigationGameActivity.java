@@ -43,6 +43,7 @@ public class NavigationGameActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_navigation_game);
+        ImmersiveMode.enable(this);
 
         shieldBar = findViewById(R.id.shieldBar);
         fuelBar = findViewById(R.id.fuelBar);

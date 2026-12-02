@@ -51,7 +51,7 @@ public class GameSettings {
         maxEmergencyDelay = 60;
 
         oxygenCodeLength = 3;
-        oxygenCodeDisplayTime = 12;
+        oxygenCodeDisplayTime = 9;
         oxygenResponseTime = 20;
 
         fireResponseTime = 25;

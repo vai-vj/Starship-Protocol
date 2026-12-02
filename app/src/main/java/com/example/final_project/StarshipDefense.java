@@ -20,6 +20,7 @@ public class StarshipDefense extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        ImmersiveMode.enable(this);
 
         gameView = new GameView(this);
         setContentView(gameView);

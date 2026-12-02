@@ -47,7 +47,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
     private volatile int w = 0, h = 0;
     private float time = 0f;                    // seconds of game time, used for hovering
 
-    private Bitmap alienImg, asteroidImg, spaceImg;
+    private Bitmap alienImg, asteroidImg, spaceImg, shipBitmap;
     private final Paint bitmapPaint = new Paint();
     private final Paint fallbackPaint = new Paint();
     private final Paint reticlePaint = new Paint();
@@ -133,6 +133,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         alienImg = BitmapFactory.decodeResource(getResources(), R.drawable.ufo, opts);
         asteroidImg = BitmapFactory.decodeResource(getResources(), R.drawable.asteroid, opts);
         spaceImg = BitmapFactory.decodeResource(getResources(), R.drawable.space, opts);
+        shipBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.spaceship);
+        shipBitmap = Bitmap.createScaledBitmap(shipBitmap, 400, 400, false);
         // decodeResource returns null for XML/vector drawables - log it instead of crashing later
         if (alienImg == null) Log.e(TAG, "R.drawable.ufo did not decode to a Bitmap (is it a PNG?)");
         if (asteroidImg == null) Log.e(TAG, "R.drawable.asteroid did not decode to a Bitmap (is it a PNG?)");
@@ -356,5 +358,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
         c.drawRect(bx, by, bx + barW, by + barH, barPaint);
         barPaint.setColor(Color.RED);
         c.drawRect(bx, by, bx + barW * hudLockProgress, by + barH, barPaint);
+
+        //draw spaceship
+        c.drawBitmap(shipBitmap, (w / 2f) - 200, h - 500 / 2f, bitmapPaint);
     }
 }
