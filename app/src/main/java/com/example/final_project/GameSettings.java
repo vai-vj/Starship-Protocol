@@ -15,15 +15,15 @@ public class GameSettings {
     // Oxygen emergency
     public static int oxygenCodeLength = 5;
     public static int oxygenCodeDisplayTime = 5;
-    public static final int oxygenMemorizationDelay = 3;
+    public static int oxygenMemorizationDelay = 3;
     public static int oxygenResponseTime = 13;
 
     // Fire emergency
-    public static int fireHoldDuration = 5;
+    public static int fireHoldDuration = 5; //Stay the same across difficulties
     public static int fireResponseTime = 20;
 
     // Shield repair
-    public static int shieldRepairAmount = 5;
+    public static int shieldRepairAmount = 5; //Stay the same across difficulties
 
     // Asteroids
     public static int asteroidShieldDamage = 5;
@@ -46,21 +46,24 @@ public class GameSettings {
     public static void setEasy() {
         destinationTime = 360;
 
-        fuelDecreaseInterval = 8;
-        fuelDecreaseAmount = 3;
+        fuelDecreaseInterval = 9;
+        fuelDecreaseAmount = 5;
+        asteroidShieldDamage = 5;
 
         minEmergencyDelay = 30;
         maxEmergencyDelay = 60;
 
-        oxygenCodeLength = 3;
-        oxygenCodeDisplayTime = 9;
-        oxygenResponseTime = 20;
+        oxygenCodeLength = 4;
+        oxygenCodeDisplayTime = 7;
+        oxygenMemorizationDelay = 3;
+        oxygenResponseTime = 15;
 
         fireResponseTime = 25;
 
-        asteroidShieldDamage = 5;
         alienShieldDamage = 2;
-        alienAttackInterval = 12;
+        alienAttackInterval = 11;
+        alienSpawnRateMs = 10000;
+        alienCap = 15;
 
         difficulty = "easy";
     }
@@ -70,19 +73,22 @@ public class GameSettings {
 
         fuelDecreaseInterval = 6;
         fuelDecreaseAmount = 5;
+        asteroidShieldDamage = 10;
 
         minEmergencyDelay = 15;
         maxEmergencyDelay = 45;
 
-        oxygenCodeLength = 4;
-        oxygenCodeDisplayTime = 9;
-        oxygenResponseTime = 13;
+        oxygenCodeLength = 5;
+        oxygenCodeDisplayTime = 6;
+        oxygenMemorizationDelay = 4;
+        oxygenResponseTime = 12;
 
         fireResponseTime = 20;
 
-        asteroidShieldDamage = 10;
-        alienShieldDamage = 4;
+        alienShieldDamage = 3;
         alienAttackInterval = 10;
+        alienSpawnRateMs = 10000;
+        alienCap = 15;
 
         difficulty = "normal";
     }
@@ -90,21 +96,25 @@ public class GameSettings {
     public static void setHard() {
         destinationTime = 240;
 
-        fuelDecreaseInterval = 4;
+        fuelDecreaseInterval = 5;
         fuelDecreaseAmount = 5;
+        asteroidShieldDamage = 15;
 
-        minEmergencyDelay = 10;
-        maxEmergencyDelay = 30;
+        minEmergencyDelay = 15;
+        maxEmergencyDelay = 35;
 
         oxygenCodeLength = 6;
         oxygenCodeDisplayTime = 7;
+        oxygenMemorizationDelay = 5;
         oxygenResponseTime = 10;
 
         fireResponseTime = 15;
+        fireHoldDuration = 4;
 
-        asteroidShieldDamage = 15;
-        alienShieldDamage = 5;
-        alienAttackInterval = 9;
+        alienShieldDamage = 4;
+        alienAttackInterval = 10;
+        alienSpawnRateMs = 9000;
+        alienCap = 15;
 
         difficulty = "hard";
     }
