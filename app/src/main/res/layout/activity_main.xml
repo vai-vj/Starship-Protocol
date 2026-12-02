@@ -196,13 +196,37 @@
                 android:text="Submit Code"
                 android:visibility="gone"/>
 
-            <Button
-                android:id="@+id/buttonFire"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+
+            <FrameLayout
+                android:id="@+id/fireProgressContainer"
+                android:layout_width="120dp"
+                android:layout_height="120dp"
                 android:layout_marginTop="16dp"
-                android:text="HOLD"
-                android:visibility="gone"/>
+                android:visibility="gone">
+
+                <ProgressBar
+                    android:id="@+id/fireProgressBar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:max="5000"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/fire_progress"
+                    android:indeterminate="false"
+                    android:rotation="-90"/>
+
+                <Button
+                    android:id="@+id/buttonFire"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_gravity="center"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:text="HOLD"
+                    android:textSize="14sp"/>
+
+            </FrameLayout>
+
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>
