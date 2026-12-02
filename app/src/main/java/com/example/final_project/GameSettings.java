@@ -33,7 +33,7 @@ public class GameSettings {
     public static int alienAttackInterval = 10;
 
     // Alien Spawning
-    public static int alienSpawnRateMs = 13000;
+    public static int alienSpawnRateMs = 10000;
     public static int alienCap = 15;
 
 
@@ -57,7 +57,7 @@ public class GameSettings {
         fireResponseTime = 25;
 
         asteroidShieldDamage = 5;
-        alienShieldDamage = 3;
+        alienShieldDamage = 2;
         alienAttackInterval = 12;
     }
 
@@ -77,7 +77,7 @@ public class GameSettings {
         fireResponseTime = 20;
 
         asteroidShieldDamage = 10;
-        alienShieldDamage = 5;
+        alienShieldDamage = 4;
         alienAttackInterval = 10;
     }
 
@@ -97,7 +97,7 @@ public class GameSettings {
         fireResponseTime = 15;
 
         asteroidShieldDamage = 15;
-        alienShieldDamage = 8;
-        alienAttackInterval = 10;
+        alienShieldDamage = 5;
+        alienAttackInterval = 9;
     }
 }
