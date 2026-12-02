@@ -60,18 +60,21 @@
                 android:layout_height="wrap_content"
                 android:text="GAME OVER!"
                 android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:textSize="22sp"/>
+                android:fontFamily="@font/big_letters"
+                android:letterSpacing="0.07"
+                android:textSize="24sp"/>
 
             <TextView
                 android:id="@+id/textViewWinLose"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="30dp"
+                android:layout_marginTop="26dp"
                 android:text="YOU WON"
                 android:textColor="#49ec49"
-                android:textSize="26sp"
-                android:textStyle="bold"/>
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.07"
+                android:textSize="46sp"
+                android:textStyle=""/>
 
             <TextView
                 android:id="@+id/textViewEndReason"
@@ -81,14 +84,19 @@
                 android:text="Destination Reached!"
                 android:textAlignment="center"
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"/>
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="24sp"/>
 
             <Button
                 android:id="@+id/buttonRestartGame"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="30dp"
-                android:text="Restart"/>
+                android:layout_marginTop="20dp"
+                android:text="Restart"
+                android:fontFamily="@font/cute_pixel"
+                android:letterSpacing="0.05"
+                android:textSize="20sp"/>
 
         </LinearLayout>
 
