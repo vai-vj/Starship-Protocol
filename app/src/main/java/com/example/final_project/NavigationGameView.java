@@ -65,7 +65,7 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
         backgroundBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.space);
 
         fuelBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.fuel);
-        fuelBitmap = Bitmap.createScaledBitmap(fuelBitmap, 100, 170, false);
+        fuelBitmap = Bitmap.createScaledBitmap(fuelBitmap, 70, 120, false);
 
         shipBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.spaceship);
         shipBitmap = Bitmap.createScaledBitmap(shipBitmap, 200, 200, false);
@@ -94,7 +94,7 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
         backgroundBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.space);
 
         fuelBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.fuel);
-        fuelBitmap = Bitmap.createScaledBitmap(fuelBitmap, 200, 200, false);
+        fuelBitmap = Bitmap.createScaledBitmap(fuelBitmap, 70, 120, false);
 
         shipBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.spaceship);
         shipBitmap = Bitmap.createScaledBitmap(shipBitmap, 200, 200, false);
