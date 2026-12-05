@@ -44,7 +44,7 @@ public class GameSettings {
     // ==============================
 
     public static void setEasy() {
-        destinationTime = 360;
+        destinationTime = 330;
 
         fuelDecreaseInterval = 9;
         fuelDecreaseAmount = 5;
@@ -69,7 +69,7 @@ public class GameSettings {
     }
 
     public static void setNormal() {
-        destinationTime = 300;
+        destinationTime = 330;
 
         fuelDecreaseInterval = 6;
         fuelDecreaseAmount = 5;
@@ -94,14 +94,14 @@ public class GameSettings {
     }
 
     public static void setHard() {
-        destinationTime = 240;
+        destinationTime = 270;
 
         fuelDecreaseInterval = 5;
         fuelDecreaseAmount = 5;
         asteroidShieldDamage = 15;
 
         minEmergencyDelay = 15;
-        maxEmergencyDelay = 40;
+        maxEmergencyDelay = 35;
 
         oxygenCodeLength = 6;
         oxygenCodeDisplayTime = 7;
