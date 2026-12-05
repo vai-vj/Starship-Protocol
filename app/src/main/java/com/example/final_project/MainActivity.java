@@ -43,6 +43,7 @@ public class MainActivity extends AppCompatActivity {
     private ImageButton buttonFire;
     private ProgressBar fireProgressBar;
     private View fireProgressContainer;
+    private TextView textViewFireCountdown;
 
     private TextView textViewMathQuestion;
     private EditText mathAnswerInput;
@@ -113,6 +114,7 @@ public class MainActivity extends AppCompatActivity {
         buttonMathRepair = findViewById(R.id.buttonMathRepair);
         fireProgressContainer = findViewById(R.id.fireProgressContainer);
         fireProgressBar = findViewById(R.id.fireProgressBar);
+        textViewFireCountdown = findViewById(R.id.textViewFireCountdown);
 
         fireProgressBar.setMax(GameSettings.fireHoldDuration * 1000);
         fireProgressBar.setProgress(0);
@@ -181,6 +183,7 @@ public class MainActivity extends AppCompatActivity {
         textViewInstructions.setVisibility(View.GONE);
         fireProgressContainer.setVisibility(View.GONE);
         fireProgressBar.setProgress(0);
+        textViewFireCountdown.setVisibility(View.GONE);
 
         textViewEmergency.setText("Emergency: None");
     }
@@ -469,11 +472,15 @@ public class MainActivity extends AppCompatActivity {
             textViewInstructions.setVisibility(View.VISIBLE);
             textViewInstructions.setText("Press and hold the button to extinguish the fire before time runs out.");
 
+            textViewFireCountdown.setVisibility(View.VISIBLE);
+            updateFireCountdownUI();
+
             textViewOxygenCode.setVisibility(View.GONE);
             oxygenCodeInput.setVisibility(View.GONE);
             buttonOxygenSubmit.setVisibility(View.GONE);
 
             fireProgressContainer.setVisibility(View.VISIBLE);
+            fireProgressBar.setVisibility(View.VISIBLE);
             fireProgressBar.setProgress(0);
 
             buttonFire.setVisibility(View.VISIBLE);
@@ -498,9 +505,20 @@ public class MainActivity extends AppCompatActivity {
             gameState.emergencyTimeRemaining--;
         }
 
+        updateFireCountdownUI();
+
         if (gameState.emergencyTimeRemaining <= 0) {
             gameState.failEmergency("Fire was not extinguished on time!");
         }
+    }
+
+
+    private void updateFireCountdownUI() {
+        int seconds = gameState.emergencyTimeRemaining;
+
+        textViewFireCountdown.setText(
+                String.format(Locale.getDefault(), "Time Remaining: %02d", seconds)
+        );
     }
 
 
@@ -666,6 +684,7 @@ public class MainActivity extends AppCompatActivity {
         buttonOxygenSubmit.setVisibility(View.GONE);
         buttonFire.setVisibility(View.GONE);
         textViewInstructions.setVisibility(View.GONE);
+        textViewFireCountdown.setVisibility(View.GONE);
 
         textViewEmergency.setText("Emergency: Resolved");
 
