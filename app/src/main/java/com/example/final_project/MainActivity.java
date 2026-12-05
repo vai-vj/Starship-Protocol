@@ -375,6 +375,11 @@ public class MainActivity extends AppCompatActivity {
         oxygenMemorizationPhase = false;
         oxygenInputPhase = false;
 
+        //Disable other activities/ minigames
+        buttonDefenseGame.setEnabled(false);
+        buttonFuelGame.setEnabled(false);
+        buttonMathRepair.setEnabled(false);
+
         //Set appropriate timer based on the emergency
         if (EmergencyManager.FIRE.equals(gameState.emergency)) {
             gameState.emergencyTimeRemaining = GameSettings.fireResponseTime;
@@ -681,6 +686,10 @@ public class MainActivity extends AppCompatActivity {
         textViewEmergencyCountdown.setVisibility(View.GONE);
 
         textViewEmergency.setText("Emergency: Resolved");
+        //Disable other activities/ minigames
+        buttonDefenseGame.setEnabled(true);
+        buttonFuelGame.setEnabled(true);
+        buttonMathRepair.setEnabled(true);
 
         // Schedule next emergency
         emergencyDelayRemaining = emergencyManager.generateEmergencyDelay();
