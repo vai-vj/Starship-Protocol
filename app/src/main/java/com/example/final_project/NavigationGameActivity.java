@@ -66,9 +66,9 @@ public class NavigationGameActivity extends AppCompatActivity {
         */
         gameView = findViewById(R.id.gameView);
 
-        //ImageButton backButton = findViewById(R.id.btnBack);
+        ImageButton backButton = findViewById(R.id.back_button);
 
-        //backButton.setOnClickListener(v -> finish());
+        backButton.setOnClickListener(v -> finish());
     }
 
     @Override

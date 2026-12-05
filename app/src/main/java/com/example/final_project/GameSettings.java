@@ -75,7 +75,7 @@ public class GameSettings {
         fuelDecreaseAmount = 5;
         asteroidShieldDamage = 10;
 
-        minEmergencyDelay = 15;
+        minEmergencyDelay = 20;
         maxEmergencyDelay = 45;
 
         oxygenCodeLength = 5;
@@ -101,7 +101,7 @@ public class GameSettings {
         asteroidShieldDamage = 15;
 
         minEmergencyDelay = 15;
-        maxEmergencyDelay = 35;
+        maxEmergencyDelay = 40;
 
         oxygenCodeLength = 6;
         oxygenCodeDisplayTime = 7;
@@ -113,7 +113,7 @@ public class GameSettings {
 
         alienShieldDamage = 4;
         alienAttackInterval = 10;
-        alienSpawnRateMs = 9000;
+        alienSpawnRateMs = 9500;
         alienCap = 15;
 
         difficulty = "hard";

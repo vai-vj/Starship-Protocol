@@ -65,13 +65,14 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
         backgroundBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.space);
 
         fuelBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.fuel);
-        fuelBitmap = Bitmap.createScaledBitmap(fuelBitmap, 100, 170, false);
+        fuelBitmap = Bitmap.createScaledBitmap(fuelBitmap, 70, 120, false);
 
         shipBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.spaceship);
         shipBitmap = Bitmap.createScaledBitmap(shipBitmap, 200, 200, false);
 
         asteroidBitmap = BitmapFactory.decodeResource(getResources(), R.drawable.asteroid);
-        asteroidBitmap = Bitmap.createScaledBitmap(asteroidBitmap, 128, 128, false);
+        int asteroidSize = (175 + (int)(Math.random() * 150));
+        asteroidBitmap = Bitmap.createScaledBitmap(asteroidBitmap, asteroidSize, asteroidSize, false);
 
         paint.setFilterBitmap(false);
         paint.setAntiAlias(false);
@@ -79,7 +80,7 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
         asteroids = new ArrayList<>();
         fuelPickups = new ArrayList<>();
     }
-
+/*
     public NavigationGameView(Context context) {
         super(context);
 
@@ -107,7 +108,7 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
 
         asteroids = new ArrayList<>();
         fuelPickups = new ArrayList<>();
-    }
+    }*/
 
     private void initializeSensor(Context context) {
         sensorManager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);

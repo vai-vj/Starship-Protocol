@@ -16,6 +16,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -168,6 +169,18 @@ public class MainActivity extends AppCompatActivity {
         updateGameDisplay();
         // Generate the first emergency delay
         emergencyDelayRemaining = emergencyManager.generateEmergencyDelay();
+
+        //back button
+        ImageButton backButton2 = findViewById(R.id.main_menu_button);
+
+        backButton2.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(MainActivity.this, MainTitleActivity.class);
+
+                startActivity(intent);
+            }
+        });
     }
 
 
