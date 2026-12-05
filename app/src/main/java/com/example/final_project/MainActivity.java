@@ -49,7 +49,7 @@ public class MainActivity extends AppCompatActivity {
     private EditText mathAnswerInput;
     private Button buttonMathSubmit;
     private TextView textViewMathFeedback;
-    private Button buttonCloseMath;
+    private ImageButton buttonCloseMath;
 
     private Button buttonDefenseGame;
     private Button buttonFuelGame;
