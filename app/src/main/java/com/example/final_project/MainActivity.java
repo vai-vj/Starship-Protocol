@@ -72,6 +72,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean fireButtonHeld = false;
     private boolean hubVisible = false;
     private boolean gameEndLaunched = false;
+    private int oxygenLatePenalty = 0;
     //
     // ACTIVITY LIFECYCLE & INITIALIZATION //
     //
@@ -175,8 +176,9 @@ public class MainActivity extends AppCompatActivity {
         backButton2.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(MainActivity.this, MainTitleActivity.class);
+                stopGameLoop();
 
+                Intent intent = new Intent(MainActivity.this, MainTitleActivity.class);
                 startActivity(intent);
             }
         });
@@ -211,7 +213,7 @@ public class MainActivity extends AppCompatActivity {
         if (gameState == null) return;
 
         // If an emergency triggered in another activity, activate UI from Hub activity
-        if (emergencyPending) {
+        if (emergencyPending || gameState.emergencyActive) {
             emergencyPending = false;
             activateEmergencyUI();
         }
@@ -355,6 +357,10 @@ public class MainActivity extends AppCompatActivity {
                 if (gameState.emergencyTimeRemaining <= 0) {
                     emergencyPending = false;
                     startOxygenEmergency();
+
+                    if (hubVisible) {
+                            activateEmergencyUI();
+                    }
                 }
             }
             return;
@@ -363,6 +369,10 @@ public class MainActivity extends AppCompatActivity {
         // If emergency is currently active, update if in the hub
         if (gameState.emergencyActive) {
             if (!hubVisible) {
+                //track additional time away after 5-sec grace period for Oxygen emergency
+                if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
+                    oxygenLatePenalty++;
+                }
                 return;
             }
             updateActiveEmergency();
@@ -386,6 +396,7 @@ public class MainActivity extends AppCompatActivity {
         oxygenDisplayPhase = false;
         oxygenMemorizationPhase = false;
         oxygenInputPhase = false;
+        oxygenLatePenalty = 0;
 
         //Disable other activities/ minigames
         buttonDefenseGame.setEnabled(false);
@@ -399,7 +410,7 @@ public class MainActivity extends AppCompatActivity {
             fireHoldStartTime = 0;
         }
         else if (EmergencyManager.OXYGEN.equals(gameState.emergency)) {
-            // 5 seconds leeway to return to the hub
+            // 5 seconds grace period to return to the hub
             gameState.emergencyTimeRemaining = 5;
         }
 
@@ -610,12 +621,12 @@ public class MainActivity extends AppCompatActivity {
         else if (oxygenMemorizationPhase) {
             oxygenMemorizationPhase = false;
             oxygenInputPhase = true;
-            gameState.emergencyTimeRemaining = GameSettings.oxygenResponseTime;
+            gameState.emergencyTimeRemaining = GameSettings.oxygenResponseTime - oxygenLatePenalty;
             oxygenCodeInput.setText("");
             updateOxygenEmergencyUI();
         }
-        // If reached end of phase 3 -> times out & game over
-        else if (oxygenInputPhase) {
+        // Check if time's out -> game over
+        else if (gameState.emergencyTimeRemaining <= 0) {
             gameState.failEmergency("Oxygen levels depleted! You failed to enter the oxygen code in time.");
         }
     }
@@ -690,6 +701,7 @@ public class MainActivity extends AppCompatActivity {
         emergencyRedOverlay.setVisibility(View.GONE);
         emergencyPanel.setVisibility(View.GONE);
 
+        oxygenLatePenalty = 0;
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
         buttonOxygenSubmit.setVisibility(View.GONE);
