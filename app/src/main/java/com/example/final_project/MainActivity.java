@@ -16,6 +16,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,14 +35,12 @@ public class MainActivity extends AppCompatActivity {
     private View mathPanel;
     private View emergencyRedOverlay;
 
-    private TextView textViewTimer;
     private TextView textViewEmergency;
-
     private TextView textViewInstructions;
     private TextView textViewOxygenCode;
     private EditText oxygenCodeInput;
     private Button buttonOxygenSubmit;
-    private Button buttonFire;
+    private ImageButton buttonFire;
     private ProgressBar fireProgressBar;
     private View fireProgressContainer;
 
@@ -98,7 +97,6 @@ public class MainActivity extends AppCompatActivity {
         emergencyPanel = findViewById(R.id.emergencyPanel);
         mathPanel = findViewById(R.id.mathPanel);
         emergencyRedOverlay = findViewById(R.id.emergencyRedOverlay);
-        textViewTimer = findViewById(R.id.textViewTimer);
         textViewEmergency = findViewById(R.id.textViewEmergency);
         textViewInstructions = findViewById(R.id.textViewInstructions);
         textViewOxygenCode = findViewById(R.id.textViewOxygenCode);
