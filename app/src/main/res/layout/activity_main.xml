@@ -163,8 +163,8 @@
                 android:textColor="#FFFFFF"
                 android:fontFamily="@font/cute_pixel"
                 android:letterSpacing="0.05"
-                android:textSize="30dp"
-                android:textStyle="bold"
+                android:textSize="36dp"
+
                 android:visibility="gone"/>
 
             <EditText
@@ -317,7 +317,7 @@
                 android:textColor="#FFFFFF"
                 android:fontFamily="@font/cute_pixel"
                 android:letterSpacing="0.05"
-                android:textSize="26dp"/>
+                android:textSize="36dp"/>
 
             <EditText
                 android:id="@+id/mathAnswerInput"
