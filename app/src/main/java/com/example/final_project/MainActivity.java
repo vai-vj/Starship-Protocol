@@ -39,7 +39,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView textViewInstructions;
     private TextView textViewOxygenCode;
     private EditText oxygenCodeInput;
-    private Button buttonOxygenSubmit;
+    private View oxygenSubmitContainer;
+    private ImageButton buttonOxygenSubmit;
     private ImageButton buttonFire;
     private ProgressBar fireProgressBar;
     private View fireProgressContainer;
@@ -47,13 +48,13 @@ public class MainActivity extends AppCompatActivity {
 
     private TextView textViewMathQuestion;
     private EditText mathAnswerInput;
-    private Button buttonMathSubmit;
+    private ImageButton buttonMathSubmit;
     private TextView textViewMathFeedback;
     private ImageButton buttonCloseMath;
 
-    private Button buttonDefenseGame;
-    private Button buttonFuelGame;
-    private Button buttonMathRepair;
+    private ImageButton buttonDefenseGame;
+    private ImageButton buttonFuelGame;
+    private ImageButton buttonMathRepair;
 
     private HudView hudView;
 
@@ -106,12 +107,13 @@ public class MainActivity extends AppCompatActivity {
         textViewInstructions = findViewById(R.id.textViewInstructions);
         textViewOxygenCode = findViewById(R.id.textViewOxygenCode);
         oxygenCodeInput = findViewById(R.id.oxygenCodeInput);
+        oxygenSubmitContainer = findViewById(R.id.oxygenSubmitContainer);
         buttonOxygenSubmit = findViewById(R.id.buttonOxygenSubmit);
         textViewMathQuestion = findViewById(R.id.textViewMathQuestion);
         mathAnswerInput = findViewById(R.id.mathAnswerInput);
         textViewMathFeedback = findViewById(R.id.textViewMathFeedback);
         buttonCloseMath = findViewById(R.id.buttonCloseMath);
-        buttonMathSubmit = findViewById(R.id.buttonSubmitMath);
+        buttonMathSubmit = findViewById(R.id.buttonMathSubmit);
         buttonFire = findViewById(R.id.buttonFire);
         buttonDefenseGame = findViewById(R.id.buttonDefenseGame);
         buttonFuelGame = findViewById(R.id.buttonFuelGame);
@@ -199,7 +201,7 @@ public class MainActivity extends AppCompatActivity {
 
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
-        buttonOxygenSubmit.setVisibility(View.GONE);
+        oxygenSubmitContainer.setVisibility(View.GONE);
         buttonFire.setVisibility(View.GONE);
         textViewInstructions.setVisibility(View.GONE);
         fireProgressContainer.setVisibility(View.GONE);
@@ -516,7 +518,7 @@ public class MainActivity extends AppCompatActivity {
 
             textViewOxygenCode.setVisibility(View.GONE);
             oxygenCodeInput.setVisibility(View.GONE);
-            buttonOxygenSubmit.setVisibility(View.GONE);
+            oxygenSubmitContainer.setVisibility(View.GONE);
 
             fireProgressContainer.setVisibility(View.VISIBLE);
             fireProgressBar.setVisibility(View.VISIBLE);
@@ -655,14 +657,14 @@ public class MainActivity extends AppCompatActivity {
             textViewOxygenCode.setText(gameState.oxygenCode);
             textViewOxygenCode.setVisibility(View.VISIBLE);
             oxygenCodeInput.setVisibility(View.GONE);
-            buttonOxygenSubmit.setVisibility(View.GONE);
+            oxygenSubmitContainer.setVisibility(View.GONE);
         }
         else if (oxygenMemorizationPhase) {
             textViewEmergency.setText("MEMORIZE THE CODE...");
             textViewInstructions.setText("Remember the code. Prepare to enter it.");
             textViewOxygenCode.setVisibility(View.GONE);
             oxygenCodeInput.setVisibility(View.GONE);
-            buttonOxygenSubmit.setVisibility(View.GONE);
+            oxygenSubmitContainer.setVisibility(View.GONE);
         }
         else if (oxygenInputPhase) {
             textViewEmergency.setText("ENTER OXYGEN CODE!");
@@ -671,7 +673,7 @@ public class MainActivity extends AppCompatActivity {
             oxygenCodeInput.setVisibility(View.VISIBLE);
             textViewEmergencyCountdown.setVisibility(View.VISIBLE);
             textViewEmergencyCountdown.setText(String.format(Locale.getDefault(), "Time Remaining: %02d", gameState.emergencyTimeRemaining));
-            buttonOxygenSubmit.setVisibility(View.VISIBLE);
+            oxygenSubmitContainer.setVisibility(View.VISIBLE);
         }
     }
 
@@ -720,7 +722,7 @@ public class MainActivity extends AppCompatActivity {
         oxygenLatePenalty = 0;
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
-        buttonOxygenSubmit.setVisibility(View.GONE);
+        oxygenSubmitContainer.setVisibility(View.GONE);
         buttonFire.setVisibility(View.GONE);
         textViewInstructions.setVisibility(View.GONE);
         textViewEmergencyCountdown.setVisibility(View.GONE);
@@ -840,7 +842,7 @@ public class MainActivity extends AppCompatActivity {
         emergencyPanel.setVisibility(View.GONE);
         textViewOxygenCode.setVisibility(View.GONE);
         oxygenCodeInput.setVisibility(View.GONE);
-        buttonOxygenSubmit.setVisibility(View.GONE);
+        oxygenSubmitContainer.setVisibility(View.GONE);
         buttonFire.setVisibility(View.GONE);
         handler.removeCallbacks(fireProgressRunnable);
         fireProgressContainer.setVisibility(View.GONE);

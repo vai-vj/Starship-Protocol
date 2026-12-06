@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -16,7 +17,7 @@ public class GameEndActivity extends AppCompatActivity {
 
     private TextView textViewWinLose;
     private TextView textViewEndReason;
-    private Button buttonRestart;
+    private ImageButton buttonRestart;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

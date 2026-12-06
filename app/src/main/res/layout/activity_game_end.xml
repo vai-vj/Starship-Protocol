@@ -88,16 +88,33 @@
                 android:letterSpacing="0.05"
                 android:textSize="24sp"/>
 
-            <Button
-                android:id="@+id/buttonRestartGame"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="Restart"
-                android:fontFamily="@font/cute_pixel"
-                android:letterSpacing="0.05"
-                android:textSize="20sp"/>
+            <FrameLayout
+                android:id="@+id/RestartButtonContainer"
+                android:layout_width="120dp"
+                android:layout_height="60dp"
+                android:layout_marginTop="12dp">
 
+                <ImageButton
+                    android:id="@+id/buttonRestartGame"
+                    android:layout_width="120dp"
+                    android:layout_height="60dp"
+                    android:layout_gravity="center"
+                    android:background="@android:color/transparent"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/purple_button"/>
+
+                <TextView
+                    android:id="@+id/textViewRestartGame"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="Exit"
+                    android:layout_marginTop="17dp"
+                    android:textAlignment="center"
+                    android:textColor="#410f63"
+                    android:fontFamily="@font/cute_pixel"
+                    android:letterSpacing="0.05"
+                    android:textSize="26dp"/>
+            </FrameLayout>
         </LinearLayout>
 
     </androidx.cardview.widget.CardView>
