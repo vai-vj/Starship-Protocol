@@ -344,7 +344,7 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
 
             if (distance < SHIP_RADIUS + ASTEROID_RADIUS) {
                 gameState.decreaseShield(GameSettings.asteroidShieldDamage);
-
+                GameAudio.playSfx(GameAudio.Sfx.CRASH, 0.95f);
                 gameState.checkGameOver();
 
                 asteroid.x = getValidAsteroidX();
@@ -374,6 +374,7 @@ public class NavigationGameView extends SurfaceView implements SurfaceHolder.Cal
 
             if (distance < SHIP_RADIUS + FUEL_RADIUS) {
                 gameState.increaseFuel(10);
+                GameAudio.playSfx(GameAudio.Sfx.REFUEL, 1f);
 
                 fuelPickups.remove(i);
                 spawnFuel();

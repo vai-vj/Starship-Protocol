@@ -296,6 +296,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback, Run
                 }
                 float progress = (now - a.lockStartMs) / (float) targetingDurationMs;
                 if (progress >= 1f) {
+                    GameAudio.playSfx(GameAudio.Sfx.LASER, 1f);
                     lasers.add(new Laser(a.x, a.y, now));
                     ShipState.get().alienKilled();
                     if (listener != null) listener.onAlienDestroyed();

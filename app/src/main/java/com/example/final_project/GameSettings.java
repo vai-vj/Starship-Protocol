@@ -58,7 +58,7 @@ public class GameSettings {
         oxygenMemorizationDelay = 3;
         oxygenResponseTime = 15;
 
-        fireResponseTime = 25;
+        fireResponseTime = 24;
 
         alienShieldDamage = 2;
         alienAttackInterval = 11;
@@ -108,12 +108,12 @@ public class GameSettings {
         oxygenMemorizationDelay = 5;
         oxygenResponseTime = 10;
 
-        fireResponseTime = 15;
+        fireResponseTime = 16;
         fireHoldDuration = 4;
 
         alienShieldDamage = 4;
         alienAttackInterval = 10;
-        alienSpawnRateMs = 9500;
+        alienSpawnRateMs = 9000;
         alienCap = 15;
 
         difficulty = "hard";

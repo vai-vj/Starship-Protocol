@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <application
+        android:name=".GameApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -42,6 +43,8 @@
             android:screenOrientation="landscape"
             android:windowSoftInputMode="adjustResize">
 
+
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -49,6 +52,8 @@
             </intent-filter>
 
         </activity>
+
+
 
     </application>
 

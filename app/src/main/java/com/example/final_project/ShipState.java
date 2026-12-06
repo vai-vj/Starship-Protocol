@@ -1,7 +1,7 @@
 package com.example.final_project;
 
 import android.os.SystemClock;
-
+import java.util.Random;
 /**
  * Instead of running a timer that only works while an Activity is open, the alien
  * count is computed from elapsed time whenever someone asks for it. That means it
@@ -11,6 +11,7 @@ import android.os.SystemClock;
 public final class ShipState {
     private static final ShipState INSTANCE = new ShipState();
     public static ShipState get() { return INSTANCE; }
+    private final Random random = new Random();
     private ShipState() {}
 
     // Settings to tweak:
@@ -29,6 +30,17 @@ public final class ShipState {
 
     public synchronized void alienKilled() {
         tick();
+        int choice = random.nextInt(3);
+        switch (choice) {
+            case 0:
+                GameAudio.playSfx(GameAudio.Sfx.DEFEAT1, 1f);
+            case 1:
+                GameAudio.playSfx(GameAudio.Sfx.DEFEAT2, 1f);
+            case 2:
+                GameAudio.playSfx(GameAudio.Sfx.CRASH, 1f);
+            default:
+                GameAudio.playSfx(GameAudio.Sfx.DEFEAT1, 1f);
+        }
         if (alienCount > 0) alienCount--;
     }
 

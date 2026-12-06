@@ -89,6 +89,9 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        //Music
+        GameAudio.playGameMusic();
+
         // Retrieve existing game classes
         gameState = GameState.getInstance();
         emergencyManager = new EmergencyManager();
@@ -137,6 +140,7 @@ public class MainActivity extends AppCompatActivity {
                 return;
             mathPanel.setVisibility(View.VISIBLE);
             textViewMathFeedback.setText("");
+            GameAudio.playSfx(GameAudio.Sfx.CLICK, 1f);
 
             // Generate a new question or retain previous if not answered yet
             if (textViewMathQuestion.getText().toString().equals("[Math Question]")) {
@@ -148,12 +152,14 @@ public class MainActivity extends AppCompatActivity {
 
         buttonCloseMath.setOnClickListener(v -> {
             mathPanel.setVisibility(View.GONE);
+            GameAudio.playSfx(GameAudio.Sfx.CLICK, 1f);
         });
 
         buttonDefenseGame.setOnClickListener(v -> {
             if (!gameState.gameRunning || gameState.gameOver)
                 return;
             Intent intent = new Intent(MainActivity.this, StarshipDefense.class);
+            GameAudio.playSfx(GameAudio.Sfx.CLICK, 1f);
             startActivity(intent);
         });
 
@@ -161,6 +167,7 @@ public class MainActivity extends AppCompatActivity {
             if (!gameState.gameRunning || gameState.gameOver)
                 return;
             Intent intent = new Intent(MainActivity.this, NavigationGameActivity.class);
+            GameAudio.playSfx(GameAudio.Sfx.CLICK, 1f);
             startActivity(intent);
         });
 
@@ -392,6 +399,8 @@ public class MainActivity extends AppCompatActivity {
         gameState.emergency = emergencyManager.generateEmergency();
         gameState.emergencyActive = true;
 
+        GameAudio.playSfx(GameAudio.Sfx.ALARM, 0.7f);
+
         emergencyPending = false;
         oxygenDisplayPhase = false;
         oxygenMemorizationPhase = false;
@@ -487,6 +496,7 @@ public class MainActivity extends AppCompatActivity {
 
             if (holdDuration >= requiredDuration) {
                 completeEmergency();
+                GameAudio.playSfx(GameAudio.Sfx.TASK_COMPLETE, 1f);
                 return;
             }
 
@@ -535,6 +545,9 @@ public class MainActivity extends AppCompatActivity {
         }
 
         textViewEmergencyCountdown.setText(String.format(Locale.getDefault(), "Time Remaining: %02d", gameState.emergencyTimeRemaining));
+        if (gameState.emergencyTimeRemaining % 2 == 0) {
+            GameAudio.playSfx(GameAudio.Sfx.ALARM, 0.45f);
+        }
 
         if (gameState.emergencyTimeRemaining <= 0) {
             gameState.failEmergency("Fire was not extinguished on time!");
@@ -633,7 +646,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateOxygenEmergencyUI() {
         textViewInstructions.setVisibility(View.VISIBLE);
-
+        if (gameState.emergencyTimeRemaining % 2 == 0) {
+            GameAudio.playSfx(GameAudio.Sfx.ALARM, 0.45f);
+        }
         if (oxygenDisplayPhase) {
             textViewEmergency.setText("OXYGEN EMERGENCY!");
             textViewInstructions.setText("Memorize the code shown.");
@@ -670,6 +685,7 @@ public class MainActivity extends AppCompatActivity {
 
         if (playerCode.equals(gameState.oxygenCode)) {
             completeEmergency();
+            GameAudio.playSfx(GameAudio.Sfx.TASK_COMPLETE, 1f);
         }
         else {
             gameState.failEmergency("Oxygen emergency failed! An incorrect emergency code was entered.");
@@ -759,7 +775,7 @@ public class MainActivity extends AppCompatActivity {
 
             textViewMathFeedback.setText("Correct! Shield +" + GameSettings.shieldRepairAmount + "%");
             textViewMathFeedback.setTextColor(android.graphics.Color.GREEN);
-
+            GameAudio.playSfx(GameAudio.Sfx.MATH_COMPLETE, 1f);
             showNewMathQuestion();
             updateGameDisplay();
         }
@@ -767,6 +783,7 @@ public class MainActivity extends AppCompatActivity {
             // Incorrect feedback
             textViewMathFeedback.setText("Incorrect! Try again.");
             textViewMathFeedback.setTextColor(android.graphics.Color.RED);
+            GameAudio.playSfx(GameAudio.Sfx.MATH_WRONG, 0.15f);
             mathAnswerInput.setText("");
         }
     }

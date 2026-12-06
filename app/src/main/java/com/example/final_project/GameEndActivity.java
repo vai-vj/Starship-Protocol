@@ -31,6 +31,9 @@ public class GameEndActivity extends AppCompatActivity {
             return insets;
         });
 
+        //Music
+        GameAudio.stopMusic();
+
         textViewWinLose = findViewById(R.id.textViewWinLose);
         textViewEndReason = findViewById(R.id.textViewEndReason);
         buttonRestart = findViewById(R.id.buttonRestartGame);
@@ -49,10 +52,12 @@ public class GameEndActivity extends AppCompatActivity {
         if (won) {
             textViewWinLose.setText("YOU WON!");
             textViewWinLose.setTextColor(Color.GREEN);
+            GameAudio.playSfx(GameAudio.Sfx.GAME_WIN, 1.5f);
         }
         else {
             textViewWinLose.setText("YOU LOST!");
             textViewWinLose.setTextColor(Color.RED);
+            GameAudio.playSfx(GameAudio.Sfx.GAME_OVER, 2f);
         }
 
         // Display ending reason
