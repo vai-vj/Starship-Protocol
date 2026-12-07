@@ -90,7 +90,7 @@ public class MainTitleActivity extends AppCompatActivity {
     }
 
     private void startEasyGame() {
-
+        GameAudio.playSfx(GameAudio.Sfx.START, 0.25f);
         GameSettings.setEasy();
 
         GameState.getInstance().resetGame();
@@ -104,7 +104,7 @@ public class MainTitleActivity extends AppCompatActivity {
     }
 
     private void startMediumGame() {
-
+        GameAudio.playSfx(GameAudio.Sfx.START, 0.25f);
         GameSettings.setNormal();
 
         GameState.getInstance().resetGame();
@@ -118,7 +118,7 @@ public class MainTitleActivity extends AppCompatActivity {
     }
 
     private void startHardGame() {
-
+        GameAudio.playSfx(GameAudio.Sfx.START, 0.25f);
         GameSettings.setHard();
 
         GameState.getInstance().resetGame();

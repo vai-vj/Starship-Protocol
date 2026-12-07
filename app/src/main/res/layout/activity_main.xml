@@ -210,7 +210,10 @@
                     android:layout_gravity="center"
                     android:background="@android:color/transparent"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/red_button"/>
+                    android:filter="false"
+                    android:antialias="false"
+                    android:dither="false"
+                    android:src="@drawable/red_button_crisp"/>
             </FrameLayout>
 
             <TextView
@@ -240,7 +243,10 @@
                     android:layout_gravity="center"
                     android:background="@android:color/transparent"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/purple_button"/>
+                    android:filter="false"
+                    android:antialias="false"
+                    android:dither="false"
+                    android:src="@drawable/purple_button_crisp"/>
 
                 <TextView
                     android:id="@+id/textViewOxygenSubmit"
@@ -347,7 +353,10 @@
                     android:layout_gravity="center"
                     android:background="@android:color/transparent"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/purple_button"/>
+                    android:filter="false"
+                    android:antialias="false"
+                    android:dither="false"
+                    android:src="@drawable/purple_button_crisp"/>
 
                 <TextView
                     android:id="@+id/textViewMathSubmit"
@@ -396,7 +405,10 @@
             android:layout_gravity="center"
             android:background="@android:color/transparent"
             android:scaleType="fitXY"
-            android:src="@drawable/purple_button"/>
+            android:filter="false"
+            android:antialias="false"
+            android:dither="false"
+            android:src="@drawable/purple_button_crisp"/>
 
         <TextView
             android:id="@+id/textViewDefenseGame"
@@ -431,7 +443,10 @@
             android:layout_gravity="center"
             android:background="@android:color/transparent"
             android:scaleType="fitXY"
-            android:src="@drawable/purple_button"/>
+            android:filter="false"
+            android:antialias="false"
+            android:dither="false"
+            android:src="@drawable/purple_button_crisp"/>
 
         <TextView
             android:id="@+id/textViewFuelGame"
@@ -466,7 +481,10 @@
             android:layout_gravity="center"
             android:background="@android:color/transparent"
             android:scaleType="fitXY"
-            android:src="@drawable/purple_button"/>
+            android:filter="false"
+            android:antialias="false"
+            android:dither="false"
+            android:src="@drawable/purple_button_crisp"/>
 
         <TextView
             android:id="@+id/textViewMathRepair"

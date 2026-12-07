@@ -35,6 +35,7 @@ public final class GameAudio {
         MATH_WRONG("card_deny"),
         ALARM("alarm_sabotage"),
         CLICK("click"),
+        START("start"),
         LASER("fire"),
         CRASH("hit3"),
         DEFEAT1("hit1"),
