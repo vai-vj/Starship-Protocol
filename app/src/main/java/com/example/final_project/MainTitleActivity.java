@@ -59,14 +59,18 @@ public class MainTitleActivity extends AppCompatActivity {
         btnSound = findViewById(R.id.btnSound);
         btnHaptic = findViewById(R.id.btnHaptic);
 
-        btnSound.setImageResource(R.drawable.ic_sound_on);
+        if (GameAudio.isSoundEnabled()) {
+            btnSound.setImageResource(R.drawable.ic_sound_on);
+        } else {
+            btnSound.setImageResource(R.drawable.ic_sound_off);
+        }
         btnHaptic.setImageResource(R.drawable.ic_haptic_on);
 
         btnSound.setOnClickListener(v -> {
             soundEnabled = !soundEnabled;
             GameAudio.setSoundEnabled(!GameAudio.isSoundEnabled());
 
-            if (soundEnabled) {
+            if (GameAudio.isSoundEnabled()) {
                 btnSound.setImageResource(R.drawable.ic_sound_on);
             } else {
                 btnSound.setImageResource(R.drawable.ic_sound_off);
@@ -87,6 +91,12 @@ public class MainTitleActivity extends AppCompatActivity {
     protected void onResume(Bundle savedInstanceState) {
         super.onResume();
         GameAudio.playMenuMusic();
+
+        if (GameAudio.isSoundEnabled()) {
+            btnSound.setImageResource(R.drawable.ic_sound_on);
+        } else {
+            btnSound.setImageResource(R.drawable.ic_sound_off);
+        }
     }
 
     private void startEasyGame() {
